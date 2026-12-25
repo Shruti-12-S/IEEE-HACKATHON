@@ -96,14 +96,60 @@ export const postMessage = asyncHandler(async (req, res) => {
   res.status(201).json(populated.messages);
 });
 
-// Submit shared link resource
+const ALLOWED_MIME_TYPES = new Set([
+  "application/pdf",
+  "application/msword",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "application/vnd.ms-powerpoint",
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  "text/plain",
+  "text/markdown",
+  "image/png",
+  "image/jpeg",
+  "image/webp"
+]);
+const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
+
+// Submit shared link resource or uploaded study notes
 export const submitResource = asyncHandler(async (req, res) => {
-  const { title, url, type, skill } = req.body;
-  if (!title || !url || !skill) return res.status(400).json({ message: "Title, url, and skill are required" });
+  const { title, url = "", notes = "", attachment = null, type = "article", skill } = req.body;
+  const cleanTitle = String(title || "").trim();
+  const cleanUrl = String(url || "").trim();
+  const cleanNotes = String(notes || "").trim();
+
+  if (!cleanTitle || !skill) {
+    return res.status(400).json({ message: "Title and skill are required" });
+  }
+
+  let validatedAttachment;
+  if (attachment && attachment.data) {
+    const fileSize = Number(attachment.size || 0);
+    const mimeType = String(attachment.mimeType || "").trim();
+    const fileName = String(attachment.fileName || "study-notes").trim().slice(0, 160);
+    if (fileSize > MAX_UPLOAD_BYTES) {
+      return res.status(400).json({ message: "File exceeds the 5 MB upload limit" });
+    }
+    if (mimeType && !ALLOWED_MIME_TYPES.has(mimeType)) {
+      return res.status(400).json({ message: "Unsupported file type. Upload PDF, DOC/DOCX, PPT/PPTX, TXT, MD, or image." });
+    }
+    if (!String(attachment.data).startsWith("data:")) {
+      return res.status(400).json({ message: "Invalid uploaded file payload" });
+    }
+    validatedAttachment = { fileName, mimeType: mimeType || "application/octet-stream", size: fileSize, data: attachment.data };
+  }
+
+  if (type === "notes" && !validatedAttachment && !cleanUrl) {
+    return res.status(400).json({ message: "Please upload a notes file or provide a reference link" });
+  }
+  if (type !== "notes" && !cleanUrl) {
+    return res.status(400).json({ message: "URL is required for link resources" });
+  }
 
   const resource = await SharedResource.create({
-    title,
-    url,
+    title: cleanTitle,
+    url: cleanUrl,
+    notes: cleanNotes,
+    ...(validatedAttachment ? { attachment: validatedAttachment } : {}),
     type,
     skill,
     submittedBy: req.user._id,
@@ -111,7 +157,11 @@ export const submitResource = asyncHandler(async (req, res) => {
   });
 
   const populated = await SharedResource.findById(resource._id).populate("submittedBy", "name");
-  res.status(201).json(populated);
+  res.status(201).json({
+    ...populated.toObject(),
+    score: 1,
+    userVote: "up"
+  });
 });
 
 // Get Resources list for skill (Reddit-Style)
