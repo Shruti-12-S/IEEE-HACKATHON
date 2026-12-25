@@ -3,10 +3,22 @@ import { api } from "../api/client";
 
 const AuthContext = createContext(null);
 
+// Safely read cached user from localStorage so corrupted data never crashes the app on boot.
+const readStoredUser = () => {
+  try {
+    return JSON.parse(localStorage.getItem("sass_user") || "null");
+  } catch {
+    localStorage.removeItem("sass_user");
+    return null;
+  }
+};
+
+// Provides global auth state (user, loading) and actions (login, register, logout, updateProfile) to the entire app.
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(() => JSON.parse(localStorage.getItem("sass_user") || "null"));
+  const [user, setUser] = useState(readStoredUser);
   const [loading, setLoading] = useState(Boolean(localStorage.getItem("sass_token")));
 
+  // Re-validate the stored JWT on page refresh to ensure the user is still active and up to date.
   useEffect(() => {
     if (!localStorage.getItem("sass_token")) return;
     api("/auth/me")
