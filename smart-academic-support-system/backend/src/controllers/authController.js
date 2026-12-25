@@ -3,6 +3,7 @@ import { isProductionRuntime } from "../config/env.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { signToken } from "../utils/token.js";
 
+// Strip sensitive fields (like password hash) before sending user data to the client.
 const userPayload = (user) => ({
   id: user._id,
   name: user.name,
@@ -16,6 +17,7 @@ const userPayload = (user) => ({
   loginCount: user.loginCount
 });
 
+// Public registration: creates a student account with a generated campus ID.
 export const register = asyncHandler(async (req, res) => {
   const { name, email, password } = req.body;
   const exists = await User.findOne({ email });
@@ -31,11 +33,15 @@ export const register = asyncHandler(async (req, res) => {
   res.status(201).json({ user: userPayload(user), token: signToken(user) });
 });
 
+// Authenticates user credentials, blocks deactivated accounts, and issues a signed JWT.
 export const login = asyncHandler(async (req, res) => {
   const { email, password } = req.body;
   const user = await User.findOne({ email });
   if (!user || !(await user.matchPassword(password))) {
     return res.status(401).json({ message: "Invalid email or password" });
+  }
+  if (!user.isActive) {
+    return res.status(403).json({ message: "Your account has been deactivated. Contact the library administrator." });
   }
 
   user.loginCount = (user.loginCount || 0) + 1;
@@ -44,10 +50,12 @@ export const login = asyncHandler(async (req, res) => {
   res.json({ user: userPayload(user), token: signToken(user) });
 });
 
+// Returns the currently logged-in user (populated by the protect middleware).
 export const me = asyncHandler(async (req, res) => {
   res.json({ user: userPayload(req.user) });
 });
 
+// Whitelist only safe profile fields so users cannot escalate their own role or isActive flag.
 export const updateProfile = asyncHandler(async (req, res) => {
   const allowed = ["name", "department", "interests", "favoriteGenres", "favoriteAuthors"];
   const updates = {};
@@ -59,6 +67,7 @@ export const updateProfile = asyncHandler(async (req, res) => {
   res.json({ user: userPayload(user) });
 });
 
+// Self-service reset by email + Student ID is allowed only in dev/demo mode; disabled in production for security.
 export const resetPassword = asyncHandler(async (req, res) => {
   if (isProductionRuntime()) {
     return res.status(503).json({

@@ -10,6 +10,9 @@ const issueRequestSchema = new mongoose.Schema(
     dueDate: Date,
     returnedAt: Date,
     renewalCount: { type: Number, default: 0 },
+    fineAmount: { type: Number, default: 0 },
+    fineStatus: { type: String, enum: ["none", "pending", "paid", "waived"], default: "none" },
+    reminderSentAt: Date,
     notes: String
   },
   { timestamps: true }
