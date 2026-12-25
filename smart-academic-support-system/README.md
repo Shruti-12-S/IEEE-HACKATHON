@@ -47,15 +47,6 @@ flowchart LR
 
 ---
 
-## Screenshots
-
-> Add your deployed screenshots here before sharing on your resume:
-> - `Landing Page` — Hero, pastel feature grid, and animated wave footer
-> - `Student Dashboard` — KPI cards, due-date badges, roadmaps, and clickable catalog-grounded AI Advisor
-> - `Admin Console` — Operations Control Center, Student Directory, Audit Log, and Report Export Center
-
----
-
 ## Key Features
 
 ### Student Portal
