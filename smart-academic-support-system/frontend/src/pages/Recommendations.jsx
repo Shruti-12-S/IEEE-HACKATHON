@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api/client";
 import BookCard from "../components/BookCard";
-import { Empty, Loading } from "../components/State";
+import { Empty, ErrorBox, Loading } from "../components/State";
 import { Sparkles, BookOpen, User, Tags, Layers, CheckCircle2, XCircle, X, Award } from "lucide-react";
 
 const Recommendations = () => {
@@ -10,12 +10,17 @@ const Recommendations = () => {
   const [successMessage, setSuccessMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
 
-  const loadRecommendations = () => api("/recommendations/books").then(setData);
+  const loadRecommendations = () => {
+    api("/recommendations/books")
+      .then(setData)
+      .catch((err) => setErrorMessage(err.message || "Failed to load recommendations."));
+  };
 
   useEffect(() => {
     loadRecommendations();
   }, []);
 
+  if (errorMessage && !data) return <ErrorBox message={errorMessage} />;
   if (!data) return <Loading label="Analyzing your library profile & generating recommendations" />;
 
   const requestBook = async (book) => {

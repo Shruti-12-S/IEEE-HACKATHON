@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../api/client";
-import { Empty, Loading } from "../components/State";
+import { Empty, ErrorBox, Loading } from "../components/State";
 import { fmtDate, overdue } from "../utils/format";
 
 const MyIssuedBooks = () => {
@@ -8,8 +8,14 @@ const MyIssuedBooks = () => {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [rowFeedback, setRowFeedback] = useState({});
-  const load = () => api("/issues/my").then(setIssues);
+  const load = () => {
+    setError("");
+    api("/issues/my")
+      .then(setIssues)
+      .catch((err) => setError(err.message || "Failed to load issued books."));
+  };
   useEffect(() => { load(); }, []);
+  if (error && !issues) return <ErrorBox message={error} />;
   if (!issues) return <Loading label="Loading issued books" />;
 
   const run = async (id, action) => {

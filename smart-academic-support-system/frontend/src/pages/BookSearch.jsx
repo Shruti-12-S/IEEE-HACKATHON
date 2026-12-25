@@ -15,9 +15,17 @@ const BookSearch = () => {
 
   const load = () => {
     setLoading(true);
+    setMessage("");
+    setIsError(false);
     const params = new URLSearchParams();
     Object.entries(filters).forEach(([k, v]) => v && params.set(k, v));
-    api(`/books?${params}`).then(setBooks).finally(() => setLoading(false));
+    api(`/books?${params}`)
+      .then(setBooks)
+      .catch((err) => {
+        setMessage(err.message || "Failed to search books. Please try again.");
+        setIsError(true);
+      })
+      .finally(() => setLoading(false));
   };
 
   useEffect(() => {

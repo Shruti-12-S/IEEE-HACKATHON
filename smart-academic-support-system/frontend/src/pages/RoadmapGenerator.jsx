@@ -9,7 +9,11 @@ const RoadmapGenerator = () => {
   const [aiStatus, setAiStatus] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const load = () => api("/roadmaps/my").then(setRoadmaps);
+  const load = () => {
+    api("/roadmaps/my")
+      .then(setRoadmaps)
+      .catch((err) => setError(err.message || "Failed to load roadmaps."));
+  };
   
   useEffect(() => {
     load();
@@ -30,6 +34,7 @@ const RoadmapGenerator = () => {
     }
   };
 
+  if (error && !roadmaps) return <ErrorBox message={error} />;
   if (!roadmaps) return <Loading label="Loading roadmaps" />;
 
   return (
