@@ -1,81 +1,93 @@
-# Smart Academic Support System
+# CampusShelf
 
-A full-stack academic support platform for students and library administrators. The system combines digital library management, personalized recommendations, AI-assisted learning roadmaps, progress tracking, study circles, peer-to-peer book sharing, notifications, and admin analytics in one web application.
+**Smart Campus Library, Personalized Recommendations & AI Learning Platform**
 
-## Table of Contents
+A full-stack academic support platform built for university students and library administrators. **CampusShelf** combines digital library workflows, weighted book recommendations, a catalog-grounded AI Academic Advisor, structured 3-stage skill roadmaps, peer collaboration, and enterprise-style admin operations in one cohesive web application.
 
-- [Overview](#overview)
-- [Key Features](#key-features)
-- [Tech Stack](#tech-stack)
-- [Project Structure](#project-structure)
-- [Getting Started](#getting-started)
-- [Environment Variables](#environment-variables)
-- [Demo Credentials](#demo-credentials)
-- [Available Scripts](#available-scripts)
-- [Deployment](#deployment)
-- [API Overview](#api-overview)
-- [AI Support](#ai-support)
-- [Troubleshooting](#troubleshooting)
+![React](https://img.shields.io/badge/React-18-2A2A28?style=flat-square&logo=react&logoColor=61DAFB)
+![Node.js](https://img.shields.io/badge/Node.js-18+-2A2A28?style=flat-square&logo=node.js&logoColor=8BD35F)
+![Express](https://img.shields.io/badge/Express-REST%20API-2A2A28?style=flat-square)
+![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose-2A2A28?style=flat-square&logo=mongodb&logoColor=8BD35F)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-3.4-2A2A28?style=flat-square&logo=tailwindcss&logoColor=6EC1FF)
 
-## Overview
+---
 
-Smart Academic Support System helps students discover books, request issues, reserve unavailable titles, receive personalized suggestions, generate skill roadmaps, track learning progress, collaborate with peers, and exchange books through a campus-focused P2P hub.
+## Engineering Highlights
 
-Administrators can manage inventory, approve or reject issue requests, track overdue books, monitor reservations, and view operational reports.
+Built to go well beyond basic CRUD by solving real operational, reliability, and UX problems:
+
+- **Catalog-Grounded AI Academic Advisor** — Extracts query keywords and expands common academic acronyms (`AI`, `ML`, `DSA`, `DBMS`, `Web`, `Cloud`, `Python`, `UX`) to query live MongoDB inventory and return **clickable `/books/:id` resource cards** with real-time availability — eliminating hallucinated book IDs.
+- **Resilient Multi-Provider AI Orchestration** — Automatically routes requests through `OpenAI → Gemini → curated rule-based fallback`, guaranteeing zero-downtime demos and structured, reliable responses even when external AI providers fail or keys are absent.
+- **Activity & Audit Log Traceability** — Logs every privileged admin action (`book_created`, `inventory_adjusted`, `books_bulk_imported`, `issue_approved`, `issue_rejected`, `issue_returned`, `fine_marked_*`, `overdue_reminder_sent`, `student_deactivated`, etc.) with actor, category, target, details, and timestamp.
+- **Role-Based Access Control (RBAC) & Account Lifecycle** — Strict student/admin route separation enforced by JWT middleware; deactivated students are blocked both at login (`403`) and on all protected API requests (`401`).
+- **Weighted Recommendation Engine** — Scores unread catalog books using reading history, declared interests, favorite genres/authors, high-rated categories, popularity, availability, and negative-rating penalties, paired with AI-generated explanations.
+- **Operational Admin Workflows** — Fine lifecycle tracking (`none` / `pending` / `paid` / `waived`) that preserves settled statuses on return, one-click overdue reminders, single-source-of-truth KPI aggregation, bulk CSV book import with row-level validation, and a centralized Report Export Center.
+- **Responsive UX & Performance** — Debounced search (`250ms`), pagination, interactive context-aware assistant widget, live header date/time, unified mobile/desktop design system, and complete loading/empty/error states.
+
+---
+
+## System Architecture
+
+```mermaid
+flowchart LR
+    U["Student / Admin Browser"] --> FE["React + Vite + Tailwind Frontend"]
+    FE -->|REST API + JWT| API["Node.js + Express API"]
+    API --> AUTH["JWT Auth & RBAC Middleware"]
+    AUTH --> CTRL["Controllers (Books, Issues, Admin, AI, Roadmaps, P2P)"]
+    CTRL --> DB[("MongoDB Atlas / Mongoose")]
+    CTRL --> AI["AI Orchestrator"]
+    AI --> OAI["OpenAI API"]
+    AI --> GEM["Gemini API"]
+    AI --> FB["Curated Rule-Based Fallback"]
+    CTRL --> AUD["Audit Log Service"]
+    AUD --> DB
+```
+
+---
+
+## Screenshots
+
+> Add your deployed screenshots here before sharing on your resume:
+> - `Landing Page` — Hero, pastel feature grid, and animated wave footer
+> - `Student Dashboard` — KPI cards, due-date badges, roadmaps, and clickable catalog-grounded AI Advisor
+> - `Admin Console` — Operations Control Center, Student Directory, Audit Log, and Report Export Center
+
+---
 
 ## Key Features
 
-### Student Features
+### Student Portal
+- **Library Catalog & Discovery** — Search by keyword, title, author, category, topic, and live availability; view shelf location, ratings, and reviews; persistent requested/reserved button state.
+- **Borrowing Lifecycle** — Request issues, track active and `return_requested` loans, view due-date badges (`Due today`, `Due in Xd`, `Overdue`, `Return pending`), renew up to 2 times, request returns, and reserve unavailable titles with queue positions.
+- **Personalized Recommendations** — Tailored book suggestions based on profile preferences, reading history, and rating patterns with transparent match reasoning.
+- **Skill Learning Roadmaps & Progress Tracker** — Generate 3-stage (`Beginner`, `Intermediate`, `Advanced`) roadmaps for any skill with free YouTube playlists, official docs, courses, articles, practice platforms, and project ideas; check off goals and track completion percentage.
+- **Catalog-Grounded AI Academic Advisor** — Context-aware assistant with page-specific quick prompts, rich formatted responses, clickable internal CampusShelf links, external docs links, and live clickable library book cards.
+- **Peer Collaboration** — **Study Circles** (group chat + shared resource upvoting) and **Shadow Library** (peer-to-peer textbook sharing and borrow requests).
+- **Notifications & Profile** — Automated overdue fine alerts, librarian reminders, return/reservation updates, and editable learning preferences.
 
-- Secure registration and login with JWT authentication
-- Student dashboard with academic and library activity summary
-- Search books by keyword, category, topic, author, and availability
-- View book details, ratings, reviews, and availability status
-- Request book issue, return, renewal, and reservation
-- Personalized book recommendations based on interests, history, ratings, authors, and topics
-- AI-assisted skill roadmap generator with beginner, intermediate, and advanced stages
-- Progress tracker for roadmap milestones
-- Study circle discovery, joining, messaging, and shared resource voting
-- Peer-to-peer book sharing through a shadow library module
-- Notifications for issue, reservation, and system updates
-- Student profile management
+### Admin Console
+- **Operations Control Center** — Single-source-of-truth KPIs (titles, copies, issued, overdue, active students, reservations, pending approvals, low stock, fine exposure) and interactive Recharts analytics.
+- **Book & Inventory Management** — Add, edit, delete, quick-adjust stock (with guard preventing `totalCopies` from dropping below issued copies), blank-ISBN-safe persistence, full-catalog filter dropdowns, debounced search, pagination, **Sample CSV** template, and **Bulk CSV Import** with row-level error reporting.
+- **Issue & Fine Management** — Approve, reject, cancel, extend loans, confirm returns, inline fine status tracking (`pending` / `paid` / `waived`), debounced search, and pagination.
+- **Overdue Monitor & Reminders** — Track expired loans and penalties with one-click **Send Reminder** notifications pushed directly to students.
+- **Reservation Queue** — Fulfill or cancel waitlisted book reservations with automatic student notifications.
+- **Student Directory (`/admin/students`)** — Searchable, department-filterable student list showing active loans, overdue count, pending/settled fines, and one-click **Deactivate / Reactivate**.
+- **Activity & Audit Log (`/admin/audit-logs`)** — Filterable history of every admin action across books, inventory, issues, fines, reminders, reservations, and student accounts.
+- **Centralized Report Export Center (`/admin/reports`)** — Export **Executive Summary**, **Overdue & Fine Reconciliation**, **Inventory & Low-Stock Procurement**, and **Audit Log Trail** as CSV, plus full **JSON** and **Print** views.
 
-### Admin Features
-
-- Admin dashboard with library statistics
-- Add, edit, delete, and manage books
-- Manage issue requests, approvals, rejections, returns, and renewals
-- Track overdue books
-- Manage student reservations
-- Generate reports for total books, issued books, overdue books, active students, popular books, and pending requests
-
-### AI and Learning Features
-
-- AI chat assistant for library and study-related questions
-- Roadmap generation for requested skills or subjects
-- Personalized recommendation insights
-- Works even without AI API keys using curated fallback logic
+---
 
 ## Tech Stack
 
-### Frontend
+| Layer | Technologies |
+| --- | --- |
+| **Frontend** | React 18, Vite, Tailwind CSS, React Router DOM, Recharts, lucide-react |
+| **Backend** | Node.js, Express.js, Mongoose, JWT, bcryptjs |
+| **Database** | MongoDB / MongoDB Atlas |
+| **AI Integration** | OpenAI API, Google Gemini API, curated deterministic fallback |
+| **Deployment** | Vercel (Frontend), Render (Backend via `render.yaml`), MongoDB Atlas |
 
-- React 18
-- Vite
-- Tailwind CSS
-- React Router DOM
-- lucide-react
-- Recharts
-
-### Backend
-
-- Node.js
-- Express.js
-- MongoDB
-- Mongoose
-- JWT authentication
-- bcryptjs password hashing
-- OpenAI or Gemini integration with fallback support
+---
 
 ## Project Structure
 
@@ -83,356 +95,111 @@ Administrators can manage inventory, approve or reject issue requests, track ove
 smart-academic-support-system/
   backend/
     src/
-      config/          MongoDB connection
-      controllers/     Route handlers and business logic
-      middleware/      Auth and error middleware
-      models/          Mongoose schemas
-      routes/          Express API routes
+      config/          Environment validation & MongoDB connection
+      controllers/     Business logic (auth, books, issues, admin, ai, reports, roadmaps, p2p)
+      middleware/      JWT authentication, RBAC & error handling
+      models/          Mongoose schemas (User, Book, IssueRequest, AuditLog, Roadmap, etc.)
+      routes/          RESTful Express routes
       seed/            Demo data seed scripts
-      utils/           Token, AI, and helper utilities
-      server.js        Express app entry point
-    .env.example
-    package.json
+      utils/           Token signing, audit logger, AI orchestrator & fallback
+      app.js           Express app configuration
+      server.js        Server entry point
 
   frontend/
     src/
-      api/             API client
-      components/      Reusable UI components
-      context/         Auth context
-      layouts/         Dashboard layout
-      pages/           App pages
+      api/             Fetch API client with auth headers
+      components/      Reusable UI (StatCard, BookCard, State, StudyBotMascot)
+      context/         AuthContext (session & profile updates)
+      layouts/         Shared DashboardLayout (sidebar, live clock, alerts, AI Advisor)
+      pages/           Landing, Auth, Student Portal & Admin Console pages
       utils/           Formatting helpers
-      App.jsx          Route definitions
-      main.jsx         React entry point
-    .env.example
-    index.html
-    package.json
-    tailwind.config.js
-    vite.config.js
+      App.jsx          Protected role-based routing
 ```
 
-## Getting Started
+---
+
+## Demo Credentials
+
+After running `npm run seed` inside `backend/`:
+
+| Role | Email | Password |
+| --- | --- | --- |
+| **Student** | `student@sass.edu` | `student123` |
+| **Admin** | `admin@sass.edu` | `admin123` |
+
+---
+
+## Local Setup
 
 ### Prerequisites
-
-- Node.js 18 or later
+- Node.js 18+
 - npm
-- MongoDB running locally or a MongoDB Atlas connection string
+- MongoDB (local or MongoDB Atlas URI)
 
-### 1. Clone or Open the Project
-
+### 1. Backend
 ```bash
-cd smart-academic-support-system
-```
-
-### 2. Configure the Backend
-
-```bash
-cd backend
+cd smart-academic-support-system/backend
 npm install
 cp .env.example .env
 ```
 
-Update `.env` if required.
-
-```txt
-PORT=5000
-MONGO_URI=mongodb://127.0.0.1:27017/smart-academic-support-system
-JWT_SECRET=replace-with-a-long-random-secret
-JWT_EXPIRES_IN=7d
-CLIENT_URL=http://localhost:5173
-OPENAI_API_KEY=
-OPENAI_MODEL=gpt-4o-mini
-GEMINI_API_KEY=
-GEMINI_MODEL=gemini-1.5-flash
-```
-
-Seed the database with demo users, books, requests, notifications, roadmaps, and P2P data:
+Set `MONGO_URI` and `JWT_SECRET` in `.env` (optional: `OPENAI_API_KEY` or `GEMINI_API_KEY`).
 
 ```bash
-npm run seed
+npm run seed   # Seeds demo users, books, requests, roadmaps & P2P data
+npm run dev    # Starts API at http://localhost:5000
 ```
 
-Start the backend:
-
+### 2. Frontend
 ```bash
-npm run dev
-```
-
-The API runs at:
-
-```txt
-http://localhost:5000
-```
-
-### 3. Configure the Frontend
-
-Open a second terminal:
-
-```bash
-cd frontend
+cd smart-academic-support-system/frontend
 npm install
 cp .env.example .env
 ```
 
-Frontend `.env`:
-
+Ensure `.env` has:
 ```txt
 VITE_API_URL=http://localhost:5000/api
 ```
 
-Start the frontend:
-
 ```bash
-npm run dev
+npm run dev    # Starts app at http://localhost:5173
 ```
 
-Open:
-
-```txt
-http://localhost:5173
-```
-
-## Environment Variables
-
-### Backend
-
-| Variable | Required | Description |
-| --- | --- | --- |
-| `PORT` | No | Backend server port. Defaults to `5000`. |
-| `MONGO_URI` | Yes | MongoDB connection string. |
-| `JWT_SECRET` | Yes | Secret used to sign JWT tokens. |
-| `JWT_EXPIRES_IN` | No | Token lifetime, for example `7d`. |
-| `CLIENT_URL` | No | Frontend URL allowed by CORS. |
-| `OPENAI_API_KEY` | No | Enables OpenAI-powered AI features. |
-| `OPENAI_MODEL` | No | OpenAI model name. |
-| `GEMINI_API_KEY` | No | Enables Gemini fallback AI features. |
-| `GEMINI_MODEL` | No | Gemini model name. |
-
-### Frontend
-
-| Variable | Required | Description |
-| --- | --- | --- |
-| `VITE_API_URL` | Yes | Backend API base URL. |
-
-## Demo Credentials
-
-### Student
-
-```txt
-Email: student@sass.edu
-Password: student123
-```
-
-### Admin
-
-```txt
-Email: admin@sass.edu
-Password: admin123
-```
-
-Run `npm run seed` inside `backend` before using these accounts.
-
-## Available Scripts
-
-### Backend
-
-```bash
-npm run dev      # Start backend with nodemon
-npm start        # Start backend with node
-npm run seed     # Reset and seed demo data
-```
-
-### Frontend
-
-```bash
-npm run dev      # Start Vite development server
-npm run build    # Create production build
-npm run preview  # Preview production build locally
-```
-
-## Deployment
-
-The repository is configured for a Vercel frontend, a Render backend, and a hosted MongoDB database such as MongoDB Atlas.
-
-Deploy the backend first because its Render URL is required when building the frontend.
-
-### Backend on Render
-
-Use the included `render.yaml` Blueprint, or create a Render Web Service with these settings:
-
-- Root directory: `smart-academic-support-system/backend`
-- Build command: `npm ci --omit=dev`
-- Start command: `npm start`
-- Health check path: `/health`
-- Runtime: Node.js 18 or later
-
-Set these Render environment variables:
-
-```txt
-NODE_ENV=production
-MONGO_URI=<hosted MongoDB connection string>
-JWT_SECRET=<unique random secret of at least 32 characters>
-JWT_EXPIRES_IN=7d
-CLIENT_URL=https://<vercel-frontend-domain>
-```
-
-`CLIENT_URL` may contain comma-separated frontend origins. Add optional AI provider variables only when needed.
-
-After deployment, verify:
-
-```txt
-https://<render-backend-domain>/health
-https://<render-backend-domain>/api
-```
-
-### Frontend on Vercel
-
-Create a separate Vercel project from the same repository with these settings:
-
-- Root directory: `smart-academic-support-system/frontend`
-- Framework preset: Vite
-- Build command: `npm run build`
-- Output directory: `dist`
-- Runtime: Node.js 18 or later
-
-Set this Vercel build-time environment variable:
-
-```txt
-VITE_API_URL=https://<render-backend-domain>/api
-```
-
-The included `frontend/vercel.json` configures SPA route fallback. Production builds reject missing, local, non-HTTPS, or incorrectly based API URLs.
-
-After Vercel assigns the frontend domain, update `CLIENT_URL` in Render and restart the backend service. Add Vercel preview domains to the comma-separated `CLIENT_URL` value only if those previews should access the production backend.
-
-Do not run `npm run seed` automatically on every deploy because it resets demo data. Run it manually once only if the deployed database should contain the demo accounts and sample content.
-
-The demo-only email and Student ID password reset flow is disabled in deployed production runtimes. Add a verified email/token reset flow before enabling self-service password recovery for real users.
+---
 
 ## API Overview
 
-Base URL:
+Base URL: `/api`
 
-```txt
-http://localhost:5000/api
-```
+- **Auth** — `POST /auth/register`, `POST /auth/login`, `GET /auth/me`, `PATCH /auth/me`, `POST /auth/forgot-password`
+- **Books** — `GET /books`, `GET /books/:id`, `GET /books/:id/availability`, `GET /books/admin/stats`, `POST /books`, `POST /books/bulk-import`, `PUT /books/:id`, `PATCH /books/:id/inventory`, `DELETE /books/:id`, `POST /books/:id/rate`
+- **Issues & Fines** — `POST /issues/request`, `GET /issues/my`, `GET /issues/all`, `GET /issues/stats`, `GET /issues/overdue`, `PATCH /issues/:id/approve`, `PATCH /issues/:id/reject`, `PATCH /issues/:id/return`, `PATCH /issues/:id/renew`, `PATCH /issues/:id/extend`, `PATCH /issues/:id/cancel`, `POST /issues/:id/remind`, `PATCH /issues/:id/fine`
+- **Admin** — `GET /admin/students`, `PATCH /admin/students/:id/status`, `GET /admin/audit-logs`, `GET /reports/admin`
+- **Reservations** — `POST /reservations`, `GET /reservations/my`, `GET /reservations/all`, `PATCH /reservations/:id/fulfill`, `PATCH /reservations/:id/cancel`
+- **Recommendations & Roadmaps** — `GET /recommendations/books`, `POST /roadmaps/generate`, `GET /roadmaps/my`, `PATCH /roadmaps/:id/progress`
+- **AI Advisor** — `POST /ai/chat` (returns `reply`, `provider`, and catalog-grounded `matchedBooks`), `GET /ai/status`
+- **Notifications** — `GET /notifications`, `PATCH /notifications/:id/read`, `PATCH /notifications/read-all`, `DELETE /notifications/:id`
+- **Peer Learning** — `/study-circles/*` and `/p2p/*`
 
-### Auth
+---
 
-- `POST /auth/register`
-- `POST /auth/login`
-- `GET /auth/me`
+## Deployment
 
-### Books
+- **Backend (Render)**: Root directory `smart-academic-support-system/backend`, build `npm ci --omit=dev`, start `npm start`, health check `/health`, env vars `NODE_ENV=production`, `MONGO_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN=7d`, `CLIENT_URL`.
+- **Frontend (Vercel)**: Root directory `smart-academic-support-system/frontend`, Vite build `npm run build`, output `dist`, env var `VITE_API_URL=https://<render-backend-domain>/api`.
 
-- `GET /books`
-- `GET /books/:id`
-- `POST /books`
-- `PUT /books/:id`
-- `DELETE /books/:id`
-- `POST /books/:id/rate`
+---
 
-### Issues and Returns
+## Engineering Roadmap & Scalability Notes
 
-- `POST /issues/request`
-- `GET /issues/my`
-- `GET /issues/all`
-- `PATCH /issues/:id/approve`
-- `PATCH /issues/:id/reject`
-- `PATCH /issues/:id/return`
-- `PATCH /issues/:id/renew`
+Planned improvements for production scale:
+- **Atomic stock updates** (`findOneAndUpdate` with `availableCopies: { $gt: 0 }`) to eliminate race conditions on the last available copy during peak exam traffic.
+- **Server-side pagination & query indexing** (`skip`/`limit` + compound indexes) for large multi-campus catalogs.
+- **Centralized policy configuration** (`config/libraryRules.js` or DB-backed settings) for daily fine rates, loan duration, and renewal limits.
+- **Real-time updates** via WebSockets / Server-Sent Events (SSE) to replace periodic notification polling.
+- **Automated test suite** (Jest + Supertest) covering auth/RBAC, issue/return lifecycle, fine status preservation, and bulk CSV import validation.
+- **Production hardening** — Gate demo login prefill behind a non-production environment flag and replace demo password reset with signed email tokens.
 
-### Reservations
+---
 
-- `POST /reservations`
-- `GET /reservations/my`
-- `GET /reservations/all`
-
-### Recommendations
-
-- `GET /recommendations/books`
-
-### Roadmaps
-
-- `POST /roadmaps/generate`
-- `GET /roadmaps/my`
-- `PATCH /roadmaps/:id/progress`
-
-### Notifications
-
-- `GET /notifications`
-- `PATCH /notifications/:id/read`
-
-### Reports
-
-- `GET /reports/admin`
-
-### AI
-
-- `POST /ai/chat`
-- `GET /ai/status`
-
-### Study Circles
-
-- `GET /study-circles/peers`
-- `GET /study-circles`
-- `POST /study-circles`
-- `POST /study-circles/:id/join`
-- `GET /study-circles/:id/messages`
-- `POST /study-circles/:id/messages`
-- `GET /study-circles/resources/:skill`
-- `POST /study-circles/resources`
-- `POST /study-circles/resources/:id/vote`
-
-### Peer-to-Peer Books
-
-- `GET /p2p/books`
-- `GET /p2p/my-books`
-- `POST /p2p/books`
-- `DELETE /p2p/books/:id`
-- `POST /p2p/requests`
-- `GET /p2p/requests/incoming`
-- `GET /p2p/requests/outgoing`
-- `PATCH /p2p/requests/:id/:action`
-
-## AI Support
-
-The backend uses AI providers in this order:
-
-1. OpenAI, when `OPENAI_API_KEY` is configured
-2. Gemini, when `GEMINI_API_KEY` is configured
-3. Curated static fallback logic when no provider is configured or a provider request fails
-
-This means the application remains usable during demos even without external AI credentials.
-
-## Troubleshooting
-
-### MongoDB connection failed
-
-Make sure MongoDB is running locally or replace `MONGO_URI` with a valid MongoDB Atlas URI.
-
-### Frontend cannot reach backend
-
-Check that:
-
-- Backend is running on `http://localhost:5000`
-- Frontend `.env` has `VITE_API_URL=http://localhost:5000/api`
-- Backend `.env` has `CLIENT_URL=http://localhost:5173`
-
-### Demo login does not work
-
-Run the seed script again:
-
-```bash
-cd backend
-npm run seed
-```
-
-### AI responses are generic
-
-Add at least one AI provider key in `backend/.env`. The app intentionally falls back to curated responses when no key is present.
-
-## License
-
-This project was built for academic and hackathon use.
