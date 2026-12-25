@@ -22,7 +22,9 @@ Built to go well beyond basic CRUD by solving real operational, reliability, and
 - **Role-Based Access Control (RBAC) & Account Lifecycle** — Strict student/admin route separation enforced by JWT middleware; deactivated students are blocked both at login (`403`) and on all protected API requests (`401`).
 - **Weighted Recommendation Engine** — Scores unread catalog books using reading history, declared interests, favorite genres/authors, high-rated categories, popularity, availability, and negative-rating penalties, paired with AI-generated explanations.
 - **Operational Admin Workflows** — Fine lifecycle tracking (`none` / `pending` / `paid` / `waived`) that preserves settled statuses on return, one-click overdue reminders, single-source-of-truth KPI aggregation, bulk CSV book import with row-level validation, and a centralized Report Export Center.
-- **Responsive UX & Performance** — Debounced search (`250ms`), pagination, interactive context-aware assistant widget, live header date/time, unified mobile/desktop design system, and complete loading/empty/error states.
+- **Atomic Inventory Operations & Concurrency Safety** — Uses atomic MongoDB `findOneAndUpdate` decrements (`availableCopies: { $gt: 0 }`) when approving issues and fulfilling reservations, capped return increments, and delete guards (`409`) to prevent race conditions and negative stock.
+- **Security Headers, Rate Limiting & Route-Level Code Splitting** — Custom HTTP security middleware (`security.js`), proxy-aware rate limiting (`trust proxy`) on `/api/auth` and `/api/ai`, safe `401` auto-logout with corrupted-storage recovery, and `React.lazy()` route splitting that cut the initial bundle by **71%** (`882 kB` → `258 kB`, zero Vite warnings).
+- **Responsive UX & Performance** — Debounced search (`250ms`), pagination, standardized responsive tables and labeled Recharts visualizations, themed `ConfirmModal`, interactive context-aware assistant widget, live header date/time, unified mobile/desktop design system, and complete loading/empty/error states.
 
 ---
 
@@ -62,7 +64,7 @@ flowchart LR
 - **Personalized Recommendations** — Tailored book suggestions based on profile preferences, reading history, and rating patterns with transparent match reasoning.
 - **Skill Learning Roadmaps & Progress Tracker** — Generate 3-stage (`Beginner`, `Intermediate`, `Advanced`) roadmaps for any skill with free YouTube playlists, official docs, courses, articles, practice platforms, and project ideas; check off goals and track completion percentage.
 - **Catalog-Grounded AI Academic Advisor** — Context-aware assistant with page-specific quick prompts, rich formatted responses, clickable internal CampusShelf links, external docs links, and live clickable library book cards.
-- **Peer Collaboration** — **Study Circles** (group chat + shared resource upvoting) and **Shadow Library** (peer-to-peer textbook sharing and borrow requests).
+- **Peer Collaboration** — **Study Circles** (group chat, resource upvoting, and **Study Notes file uploads** up to 5 MB with one-click downloads) and **Shadow Library** (peer-to-peer textbook sharing and borrow requests).
 - **Notifications & Profile** — Automated overdue fine alerts, librarian reminders, return/reservation updates, and editable learning preferences.
 
 ### Admin Console
@@ -97,7 +99,7 @@ smart-academic-support-system/
     src/
       config/          Environment validation & MongoDB connection
       controllers/     Business logic (auth, books, issues, admin, ai, reports, roadmaps, p2p)
-      middleware/      JWT authentication, RBAC & error handling
+      middleware/      JWT authentication, RBAC, security headers, rate limiter & error handling
       models/          Mongoose schemas (User, Book, IssueRequest, AuditLog, Roadmap, etc.)
       routes/          RESTful Express routes
       seed/            Demo data seed scripts
@@ -108,7 +110,7 @@ smart-academic-support-system/
   frontend/
     src/
       api/             Fetch API client with auth headers
-      components/      Reusable UI (StatCard, BookCard, State, StudyBotMascot)
+      components/      Reusable UI (StatCard, BookCard, ConfirmModal, State, StudyBotMascot)
       context/         AuthContext (session & profile updates)
       layouts/         Shared DashboardLayout (sidebar, live clock, alerts, AI Advisor)
       pages/           Landing, Auth, Student Portal & Admin Console pages
@@ -194,9 +196,10 @@ Base URL: `/api`
 ## Engineering Roadmap & Scalability Notes
 
 Planned improvements for production scale:
-- **Atomic stock updates** (`findOneAndUpdate` with `availableCopies: { $gt: 0 }`) to eliminate race conditions on the last available copy during peak exam traffic.
+- **Distributed rate limiting (Redis)** to share limits across multiple backend instances instead of in-memory storage.
+- **Cloud object storage (S3 / Cloudinary)** for Study Notes attachments so only signed URLs live in MongoDB.
+- **Declarative schema validation (`zod` / `express-validator`)** to centralize request/response validation across all routes.
 - **Server-side pagination & query indexing** (`skip`/`limit` + compound indexes) for large multi-campus catalogs.
-- **Centralized policy configuration** (`config/libraryRules.js` or DB-backed settings) for daily fine rates, loan duration, and renewal limits.
 - **Real-time updates** via WebSockets / Server-Sent Events (SSE) to replace periodic notification polling.
 - **Automated test suite** (Jest + Supertest) covering auth/RBAC, issue/return lifecycle, fine status preservation, and bulk CSV import validation.
 - **Production hardening** — Gate demo login prefill behind a non-production environment flag and replace demo password reset with signed email tokens.
