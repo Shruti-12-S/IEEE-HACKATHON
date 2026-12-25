@@ -1,33 +1,45 @@
 import { useEffect, useMemo, useState } from "react";
-import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { Download, FileText, Printer, RefreshCw } from "lucide-react";
+import { Bar, BarChart, CartesianGrid, Cell, LabelList, Legend, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { ChevronDown, Download, FileText, Printer, RefreshCw } from "lucide-react";
 import { api } from "../api/client";
 import StatCard from "../components/StatCard";
 import { Empty, ErrorBox, Loading } from "../components/State";
 import { fmtDate } from "../utils/format";
 
-const colors = ["#2563eb", "#0f766e", "#f59e0b", "#e11d48", "#7c3aed", "#0891b2", "#475569", "#16a34a"];
+const colors = ["#0369A1", "#5FA83A", "#E5C800", "#FF7A5C", "#9F7AEA", "#6EC1FF", "#475569", "#8BD35F"];
+
+const formatChartLabel = (val = "") => {
+  const s = String(val).replaceAll("_", " ").replace(/\b\w/g, (c) => c.toUpperCase());
+  return s.length > 13 ? `${s.slice(0, 12)}…` : s;
+};
+
+const formatMonthLabel = (ym = "") => {
+  const match = String(ym).match(/^(\d{4})-(\d{2})$/);
+  if (!match) return ym;
+  const d = new Date(Number(match[1]), Number(match[2]) - 1, 1);
+  return d.toLocaleDateString(undefined, { month: "short", year: "2-digit" });
+};
 
 const ChartCard = ({ title, children }) => (
   <section className="card h-80">
-    <h3 className="mb-4 font-bold">{title}</h3>
+    <h3 className="mb-3 font-bold text-[#2A2A28] text-sm">{title}</h3>
     {children}
   </section>
 );
 
 const DataTable = ({ title, rows, columns, empty }) => (
   <section className="card">
-    <h3 className="font-bold">{title}</h3>
+    <h3 className="font-bold text-[#2A2A28]">{title}</h3>
     {rows?.length ? (
-      <div className="mt-4 overflow-x-auto">
-        <table className="w-full min-w-[620px] text-left text-sm">
-          <thead className="bg-slate-100">
-            <tr>{columns.map((column) => <th className="p-3" key={column.key}>{column.label}</th>)}</tr>
+      <div className="mt-4 overflow-x-auto rounded-2xl border border-[#2A2A28]/10 bg-white">
+        <table className="w-full min-w-[640px] text-left text-sm border-collapse">
+          <thead className="border-b border-[#2A2A28]/10 bg-[#F5F1E6]/70 text-[11px] font-bold uppercase tracking-wider text-[#5A5A55]">
+            <tr>{columns.map((column) => <th className="px-4 py-3.5 whitespace-nowrap" key={column.key}>{column.label}</th>)}</tr>
           </thead>
-          <tbody>
+          <tbody className="divide-y divide-[#2A2A28]/5">
             {rows.map((row, index) => (
-              <tr className="border-t border-slate-200" key={row._id || row.label || index}>
-                {columns.map((column) => <td className="p-3" key={column.key}>{column.render ? column.render(row) : row[column.key]}</td>)}
+              <tr className="align-middle transition hover:bg-[#F5F1E6]/40" key={row._id || row.label || index}>
+                {columns.map((column) => <td className="px-4 py-3.5 text-[#2A2A28]" key={column.key}>{column.render ? column.render(row) : row[column.key]}</td>)}
               </tr>
             ))}
           </tbody>
@@ -40,6 +52,8 @@ const DataTable = ({ title, rows, columns, empty }) => (
 const Reports = () => {
   const [report, setReport] = useState(null);
   const [error, setError] = useState("");
+  const [exportOpen, setExportOpen] = useState(false);
+  const [exporting, setExporting] = useState("");
 
   const load = () => {
     setError("");
@@ -65,6 +79,20 @@ const Reports = () => {
     URL.revokeObjectURL(url);
   };
 
+  const downloadCsv = (filename, rows) => {
+    const csv = rows
+      .map((row) => row.map((cell) => `"${String(cell ?? "").replaceAll('"', '""')}"`).join(","))
+      .join("\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const todayStamp = () => new Date().toISOString().slice(0, 10);
+
   const exportCsv = () => {
     const rows = [
       ["Metric", "Value"],
@@ -82,25 +110,143 @@ const Reports = () => {
       ["Estimated Fine Exposure", `Rs. ${report.estimatedFineExposure}`],
       ["Average Rating", report.averageRating]
     ];
-    const csv = rows.map((row) => row.map((cell) => `"${String(cell).replaceAll('"', '""')}"`).join(",")).join("\n");
-    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `library-report-summary-${new Date().toISOString().slice(0, 10)}.csv`;
-    link.click();
-    URL.revokeObjectURL(url);
+    downloadCsv(`campusshelf-summary-${todayStamp()}.csv`, rows);
+    setExportOpen(false);
+  };
+
+  const exportOverdueFines = async () => {
+    setError("");
+    setExporting("overdue");
+    try {
+      const list = await api("/issues/overdue");
+      const rows = [
+        ["Student", "Email", "Department", "Book", "Due Date", "Days Overdue", "Estimated Fine (Rs.)", "Fine Status"],
+        ...list.map((issue) => [
+          issue.student?.name || "",
+          issue.student?.email || "",
+          issue.student?.department || "",
+          issue.book?.title || "",
+          fmtDate(issue.dueDate),
+          issue.daysOverdue || 0,
+          issue.estimatedFine || 0,
+          issue.fineStatus || "pending"
+        ])
+      ];
+      downloadCsv(`campusshelf-overdue-fines-${todayStamp()}.csv`, rows);
+    } catch (err) {
+      setError(err.message || "Failed to export overdue & fines report.");
+    } finally {
+      setExporting("");
+      setExportOpen(false);
+    }
+  };
+
+  const exportInventory = async () => {
+    setError("");
+    setExporting("inventory");
+    try {
+      const books = await api("/books");
+      const rows = [
+        ["Title", "Author", "ISBN", "Category", "Topic", "Shelf", "Total Copies", "Available Copies", "Status", "Issues", "Avg Rating"],
+        ...books.map((book) => [
+          book.title,
+          book.author,
+          book.isbn || "",
+          book.category,
+          book.topic,
+          book.shelfLocation || "",
+          book.totalCopies,
+          book.availableCopies,
+          book.availableCopies === 0 ? "Unavailable" : book.availableCopies <= 2 ? "Low Stock" : "Healthy",
+          book.issueCount || 0,
+          book.averageRating || 0
+        ])
+      ];
+      downloadCsv(`campusshelf-inventory-procurement-${todayStamp()}.csv`, rows);
+    } catch (err) {
+      setError(err.message || "Failed to export inventory report.");
+    } finally {
+      setExporting("");
+      setExportOpen(false);
+    }
+  };
+
+  const exportAuditLogs = async () => {
+    setError("");
+    setExporting("audit");
+    try {
+      const logs = await api("/admin/audit-logs?limit=200");
+      const rows = [
+        ["Timestamp", "Admin", "Action", "Category", "Target", "Details"],
+        ...logs.map((log) => [
+          fmtDate(log.createdAt),
+          log.actorName || "",
+          log.action || "",
+          log.targetType || "",
+          log.targetLabel || "",
+          log.details || ""
+        ])
+      ];
+      downloadCsv(`campusshelf-audit-log-${todayStamp()}.csv`, rows);
+    } catch (err) {
+      setError(err.message || "Failed to export audit log report.");
+    } finally {
+      setExporting("");
+      setExportOpen(false);
+    }
   };
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-2xl font-bold">Reports</h2>
-          <p className="text-sm text-slate-500">Analyze library inventory, issue activity, reservations, overdue risk, student engagement, and popular resources.</p>
+          <h2 className="text-2xl font-bold text-[#2A2A28]">Reports</h2>
+          <p className="text-sm text-[#5A5A55]">Analyze library performance and export operational reports for reviews, finance, and compliance.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <button className="btn-secondary" onClick={load}><RefreshCw className="h-4 w-4" /> Refresh</button>
-          <button className="btn-secondary" onClick={exportCsv}><Download className="h-4 w-4" /> CSV</button>
+          <div className="relative">
+            <button
+              className="btn-secondary"
+              onClick={() => setExportOpen((prev) => !prev)}
+            >
+              <Download className="h-4 w-4" />
+              {exporting ? "Exporting..." : "Export CSV"}
+              <ChevronDown className="h-3.5 w-3.5" />
+            </button>
+            {exportOpen && (
+              <div className="absolute right-0 z-20 mt-2 w-64 rounded-2xl border border-[#2A2A28]/15 bg-white p-1.5 shadow-[0_12px_28px_rgba(42,42,40,0.12)]">
+                <button
+                  onClick={exportCsv}
+                  className="flex w-full flex-col rounded-xl px-3 py-2 text-left transition hover:bg-[#F5F1E6]"
+                >
+                  <span className="text-xs font-bold text-[#2A2A28]">Executive Summary</span>
+                  <span className="text-[11px] text-[#5A5A55]">KPIs, utilization &amp; fine exposure</span>
+                </button>
+                <button
+                  onClick={exportOverdueFines}
+                  className="flex w-full flex-col rounded-xl px-3 py-2 text-left transition hover:bg-[#F5F1E6]"
+                >
+                  <span className="text-xs font-bold text-[#2A2A28]">Overdue &amp; Fine Reconciliation</span>
+                  <span className="text-[11px] text-[#5A5A55]">Due dates, fines &amp; payment status</span>
+                </button>
+                <button
+                  onClick={exportInventory}
+                  className="flex w-full flex-col rounded-xl px-3 py-2 text-left transition hover:bg-[#F5F1E6]"
+                >
+                  <span className="text-xs font-bold text-[#2A2A28]">Inventory &amp; Low-Stock</span>
+                  <span className="text-[11px] text-[#5A5A55]">Procurement, stock &amp; demand</span>
+                </button>
+                <button
+                  onClick={exportAuditLogs}
+                  className="flex w-full flex-col rounded-xl px-3 py-2 text-left transition hover:bg-[#F5F1E6]"
+                >
+                  <span className="text-xs font-bold text-[#2A2A28]">Audit Log Trail</span>
+                  <span className="text-[11px] text-[#5A5A55]">Admin actions &amp; traceability</span>
+                </button>
+              </div>
+            )}
+          </div>
           <button className="btn-secondary" onClick={exportJson}><FileText className="h-4 w-4" /> JSON</button>
           <button className="btn-primary" onClick={() => window.print()}><Printer className="h-4 w-4" /> Print</button>
         </div>
@@ -118,96 +264,147 @@ const Reports = () => {
       </div>
 
       <div className="grid gap-4 md:grid-cols-4">
-        <div className="card"><p className="text-sm text-slate-500">Pending issue requests</p><p className="mt-1 text-3xl font-bold text-brand">{report.pendingRequests}</p></div>
-        <div className="card"><p className="text-sm text-slate-500">Active reservations</p><p className="mt-1 text-3xl font-bold text-mint">{report.activeReservations}</p></div>
-        <div className="card"><p className="text-sm text-slate-500">Low-stock titles</p><p className="mt-1 text-3xl font-bold text-amber-600">{report.lowStockCount}</p></div>
-        <div className="card"><p className="text-sm text-slate-500">Active students</p><p className="mt-1 text-3xl font-bold text-slate-900">{report.activeStudents}</p><p className="mt-2 text-sm text-slate-500">{report.newStudentsThisWeek} new this week</p></div>
+        <div className="card"><p className="text-sm text-[#5A5A55] font-medium">Pending issue requests</p><p className="mt-1 text-3xl font-extrabold text-[#0369A1] tabular-nums">{report.pendingRequests}</p></div>
+        <div className="card"><p className="text-sm text-[#5A5A55]">Active reservations</p><p className="mt-1 text-3xl font-bold text-mint">{report.activeReservations}</p></div>
+        <div className="card"><p className="text-sm text-[#5A5A55]">Low-stock titles</p><p className="mt-1 text-3xl font-bold text-[#6B5B00]">{report.lowStockCount}</p></div>
+        <div className="card"><p className="text-sm text-[#5A5A55]">Active students</p><p className="mt-1 text-3xl font-bold text-[#2A2A28]">{report.activeStudents}</p><p className="mt-2 text-sm text-[#5A5A55]">{report.newStudentsThisWeek} new this week</p></div>
       </div>
 
       <div className="grid gap-6 xl:grid-cols-2">
         <ChartCard title="Library Overview">
-          <ResponsiveContainer width="100%" height="85%">
-            <BarChart data={report.chart}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="label" />
-              <YAxis allowDecimals={false} />
+          <ResponsiveContainer width="100%" height="86%">
+            <BarChart data={report.chart} margin={{ top: 18, right: 8, left: -12, bottom: 4 }}>
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E1D8" />
+              <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#5A5A55" }} interval={0} />
+              <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#5A5A55" }} />
               <Tooltip />
-              <Bar dataKey="value" fill="#2563eb" radius={[6, 6, 0, 0]} />
+              <Bar dataKey="value" fill="#0369A1" radius={[6, 6, 0, 0]}>
+                <LabelList dataKey="value" position="top" style={{ fontSize: 11, fill: "#2A2A28", fontWeight: 700 }} />
+              </Bar>
             </BarChart>
           </ResponsiveContainer>
         </ChartCard>
 
         <ChartCard title="Issue Request Trend">
-          <ResponsiveContainer width="100%" height="85%">
-            <LineChart data={report.issueTrend}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="label" />
-              <YAxis allowDecimals={false} />
-              <Tooltip />
-              <Line type="monotone" dataKey="value" stroke="#0f766e" strokeWidth={3} dot />
-            </LineChart>
-          </ResponsiveContainer>
+          {report.issueTrend?.length ? (
+            <ResponsiveContainer width="100%" height="86%">
+              <LineChart data={report.issueTrend} margin={{ top: 18, right: 16, left: -12, bottom: 4 }}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E1D8" />
+                <XAxis dataKey="label" tickFormatter={formatMonthLabel} tick={{ fontSize: 11, fill: "#5A5A55" }} interval={0} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#5A5A55" }} />
+                <Tooltip labelFormatter={formatMonthLabel} />
+                <Line type="monotone" dataKey="value" stroke="#5FA83A" strokeWidth={3} dot={{ r: 4, fill: "#5FA83A" }}>
+                  <LabelList dataKey="value" position="top" offset={8} style={{ fontSize: 11, fill: "#2A2A28", fontWeight: 700 }} />
+                </Line>
+              </LineChart>
+            </ResponsiveContainer>
+          ) : (
+            <div className="flex h-[80%] items-center justify-center text-sm text-[#5A5A55]">No issue request history yet</div>
+          )}
         </ChartCard>
       </div>
 
       <div className="grid gap-6 xl:grid-cols-3">
         <ChartCard title="Inventory Split">
-          <ResponsiveContainer width="100%" height="85%">
-            <PieChart>
-              <Pie data={inventorySplit} dataKey="value" nameKey="label" outerRadius={85} label>
-                {inventorySplit.map((entry, index) => <Cell key={entry.label} fill={colors[index]} />)}
-              </Pie>
-              <Tooltip />
-            </PieChart>
-          </ResponsiveContainer>
+          {inventorySplit.some((i) => i.value > 0) ? (
+            <ResponsiveContainer width="100%" height="86%">
+              <PieChart>
+                <Pie data={inventorySplit} dataKey="value" nameKey="label" outerRadius={75} innerRadius={40} paddingAngle={3} label>
+                  {inventorySplit.map((entry, index) => <Cell key={entry.label} fill={colors[index]} />)}
+                </Pie>
+                <Tooltip />
+                <Legend wrapperStyle={{ fontSize: 12 }} />
+              </PieChart>
+            </ResponsiveContainer>
+          ) : (
+            <div className="flex h-[80%] items-center justify-center text-sm text-[#5A5A55]">No inventory data yet</div>
+          )}
         </ChartCard>
 
         <ChartCard title="Request Status">
-          <ResponsiveContainer width="100%" height="85%">
-            <PieChart>
-              <Pie data={report.requestStatusDistribution} dataKey="value" nameKey="label" outerRadius={85} label>
-                {report.requestStatusDistribution.map((entry, index) => <Cell key={entry.label} fill={colors[index % colors.length]} />)}
-              </Pie>
-              <Tooltip />
-            </PieChart>
-          </ResponsiveContainer>
+          {report.requestStatusDistribution?.length ? (
+            <ResponsiveContainer width="100%" height="86%">
+              <PieChart>
+                <Pie
+                  data={report.requestStatusDistribution.map((d) => ({ ...d, label: formatChartLabel(d.label) }))}
+                  dataKey="value"
+                  nameKey="label"
+                  outerRadius={75}
+                  innerRadius={40}
+                  paddingAngle={3}
+                  label
+                >
+                  {report.requestStatusDistribution.map((entry, index) => <Cell key={entry.label} fill={colors[index % colors.length]} />)}
+                </Pie>
+                <Tooltip />
+                <Legend wrapperStyle={{ fontSize: 12 }} />
+              </PieChart>
+            </ResponsiveContainer>
+          ) : (
+            <div className="flex h-[80%] items-center justify-center text-sm text-[#5A5A55]">No issue requests yet</div>
+          )}
         </ChartCard>
 
         <ChartCard title="Reservation Status">
-          <ResponsiveContainer width="100%" height="85%">
-            <PieChart>
-              <Pie data={report.reservationStatusDistribution} dataKey="value" nameKey="label" outerRadius={85} label>
-                {report.reservationStatusDistribution.map((entry, index) => <Cell key={entry.label} fill={colors[index % colors.length]} />)}
-              </Pie>
-              <Tooltip />
-            </PieChart>
-          </ResponsiveContainer>
+          {report.reservationStatusDistribution?.length ? (
+            <ResponsiveContainer width="100%" height="86%">
+              <PieChart>
+                <Pie
+                  data={report.reservationStatusDistribution.map((d) => ({ ...d, label: formatChartLabel(d.label) }))}
+                  dataKey="value"
+                  nameKey="label"
+                  outerRadius={75}
+                  innerRadius={40}
+                  paddingAngle={3}
+                  label
+                >
+                  {report.reservationStatusDistribution.map((entry, index) => <Cell key={entry.label} fill={colors[index % colors.length]} />)}
+                </Pie>
+                <Tooltip />
+                <Legend wrapperStyle={{ fontSize: 12 }} />
+              </PieChart>
+            </ResponsiveContainer>
+          ) : (
+            <div className="flex h-[80%] items-center justify-center text-sm text-[#5A5A55]">No reservations yet</div>
+          )}
         </ChartCard>
       </div>
 
       <div className="grid gap-6 xl:grid-cols-2">
         <ChartCard title="Books by Category">
-          <ResponsiveContainer width="100%" height="85%">
-            <BarChart data={report.categoryDistribution}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="label" />
-              <YAxis allowDecimals={false} />
-              <Tooltip />
-              <Bar dataKey="value" fill="#0f766e" radius={[6, 6, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
+          {report.categoryDistribution?.length ? (
+            <ResponsiveContainer width="100%" height="86%">
+              <BarChart data={report.categoryDistribution} margin={{ top: 18, right: 8, left: -12, bottom: 20 }}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E1D8" />
+                <XAxis dataKey="label" tickFormatter={formatChartLabel} tick={{ fontSize: 11, fill: "#5A5A55" }} interval={0} angle={-15} textAnchor="end" height={45} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#5A5A55" }} />
+                <Tooltip />
+                <Bar dataKey="value" fill="#5FA83A" radius={[6, 6, 0, 0]}>
+                  <LabelList dataKey="value" position="top" style={{ fontSize: 11, fill: "#2A2A28", fontWeight: 700 }} />
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          ) : (
+            <div className="flex h-[80%] items-center justify-center text-sm text-[#5A5A55]">No categories yet</div>
+          )}
         </ChartCard>
 
         <ChartCard title="Department Activity">
-          <ResponsiveContainer width="100%" height="85%">
-            <BarChart data={report.departmentActivity}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="label" />
-              <YAxis allowDecimals={false} />
-              <Tooltip />
-              <Bar dataKey="value" fill="#f59e0b" radius={[6, 6, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
+          {report.departmentActivity?.length ? (
+            <ResponsiveContainer width="100%" height="86%">
+              <BarChart data={report.departmentActivity} margin={{ top: 18, right: 8, left: -12, bottom: 20 }}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E1D8" />
+                <XAxis dataKey="label" tickFormatter={formatChartLabel} tick={{ fontSize: 11, fill: "#5A5A55" }} interval={0} angle={-15} textAnchor="end" height={45} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#5A5A55" }} />
+                <Tooltip />
+                <Bar dataKey="value" fill="#E5C800" radius={[6, 6, 0, 0]}>
+                  <LabelList dataKey="value" position="top" style={{ fontSize: 11, fill: "#2A2A28", fontWeight: 700 }} />
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          ) : (
+            <div className="flex h-[80%] items-center justify-center text-sm text-[#5A5A55]">No department activity yet</div>
+          )}
         </ChartCard>
       </div>
 
