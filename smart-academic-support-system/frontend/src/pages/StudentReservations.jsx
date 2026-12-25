@@ -28,7 +28,7 @@ const StudentReservations = () => {
     <div className="space-y-5">
       <div>
         <h2 className="text-2xl font-bold">My Reservations</h2>
-        <p className="text-sm text-slate-500">Track unavailable books you reserved and your queue position.</p>
+        <p className="text-sm text-[#5A5A55]">Track unavailable books you reserved and your queue position.</p>
       </div>
       {message && <div className="rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-700">{message}</div>}
       {error && <ErrorBox message={error} />}
@@ -39,14 +39,14 @@ const StudentReservations = () => {
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <h3 className="font-bold">{reservation.book?.title}</h3>
-                  <p className="text-sm text-slate-500">{reservation.book?.author}</p>
+                  <p className="text-sm text-[#5A5A55]">{reservation.book?.author}</p>
                 </div>
-                <span className="rounded-full bg-blue-50 px-2 py-1 text-xs font-semibold text-brand">{reservation.status}</span>
+                <span className="rounded-full bg-[#E8C4FF]/60 px-2.5 py-1 text-xs font-bold text-[#2A2A28]">{reservation.status}</span>
               </div>
-              <p className="mt-3 text-sm text-slate-600">Queue position: #{reservation.queuePosition}</p>
-              <p className="text-sm text-slate-600">Available copies: {reservation.book?.availableCopies}/{reservation.book?.totalCopies}</p>
-              <p className="text-sm text-slate-500">Reserved on {fmtDate(reservation.createdAt)}</p>
-              {reservation.status === "active" && <button className="btn-secondary mt-4 text-rose-600" onClick={() => cancel(reservation._id)}>Cancel reservation</button>}
+              <p className="mt-3 text-sm text-[#5A5A55]">Queue position: #{reservation.queuePosition}</p>
+              <p className="text-sm text-[#5A5A55]">Available copies: {reservation.book?.availableCopies}/{reservation.book?.totalCopies}</p>
+              <p className="text-sm text-[#5A5A55]">Reserved on {fmtDate(reservation.createdAt)}</p>
+              {reservation.status === "active" && <button className="btn-secondary mt-4 text-[#B42318]" onClick={() => cancel(reservation._id)}>Cancel reservation</button>}
             </div>
           ))}
         </div>

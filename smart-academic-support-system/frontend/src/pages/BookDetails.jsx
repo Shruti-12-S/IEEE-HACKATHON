@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { api } from "../api/client";
-import { Empty, Loading } from "../components/State";
+import { Empty, ErrorBox, Loading } from "../components/State";
 
 const BookDetails = () => {
   const { id } = useParams();
@@ -9,19 +9,28 @@ const BookDetails = () => {
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState("");
   const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
   const [availability, setAvailability] = useState(null);
 
   useEffect(() => {
-    api(`/books/${id}`).then(setBook);
-    api(`/books/${id}/availability`).then(setAvailability);
+    api(`/books/${id}`).then(setBook).catch((err) => setError(err.message));
+    api(`/books/${id}/availability`).then(setAvailability).catch(() => {});
   }, [id]);
+  if (error && !book) return <ErrorBox message={error} />;
   if (!book) return <Loading label="Loading book details" />;
 
   const rate = async () => {
-    await api(`/books/${id}/rate`, { method: "POST", body: { rating, comment } });
-    const refreshed = await api(`/books/${id}`);
-    setBook(refreshed);
-    setComment("");
+    setError("");
+    setMessage("");
+    try {
+      await api(`/books/${id}/rate`, { method: "POST", body: { rating, comment } });
+      const refreshed = await api(`/books/${id}`);
+      setBook(refreshed);
+      setComment("");
+      setMessage("Review submitted.");
+    } catch (err) {
+      setError(err.message || "Failed to submit review.");
+    }
   };
   const request = async () => {
     try {
@@ -37,16 +46,21 @@ const BookDetails = () => {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[360px_1fr]">
-      <img className="h-96 w-full rounded-lg object-cover" src={book.coverUrl} alt={book.title} />
+      <img
+        className="h-96 w-full rounded-lg object-cover"
+        src={book.coverUrl || "https://images.unsplash.com/photo-1495446815901-a7297e633e8d?auto=format&fit=crop&w=600&q=80"}
+        alt={book.title}
+      />
       <div className="space-y-5">
         <div className="card">
           <div className="flex flex-wrap items-start justify-between gap-3">
-            <div><h2 className="text-3xl font-bold">{book.title}</h2><p className="mt-1 text-slate-500">{book.author}</p></div>
-            <span className="rounded-full bg-blue-50 px-3 py-1 text-sm font-semibold text-brand">{availability?.availableCopies ?? book.availableCopies}/{availability?.totalCopies ?? book.totalCopies} available</span>
+            <div><h2 className="text-3xl font-bold">{book.title}</h2><p className="mt-1 text-[#5A5A55]">{book.author}</p></div>
+            <span className="rounded-full bg-[#6EC1FF]/25 px-3 py-1 text-sm font-bold text-[#0369A1]">{availability?.availableCopies ?? book.availableCopies}/{availability?.totalCopies ?? book.totalCopies} available</span>
           </div>
-          {availability && <p className="mt-3 rounded-md bg-slate-100 p-3 text-sm text-slate-600">Availability check: {availability.available ? "Available for issue" : "Currently unavailable, reservation recommended"} - Shelf {availability.shelfLocation || "not assigned"}</p>}
-          {message && <div className="mt-4 rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-700">{message}</div>}
-          <p className="mt-4 text-slate-700">{book.description}</p>
+          {availability && <p className="mt-3 rounded-md bg-[#F5F1E6]/70 p-3 text-sm text-[#5A5A55]">Availability check: {availability.available ? "Available for issue" : "Currently unavailable, reservation recommended"} - Shelf {availability.shelfLocation || "not assigned"}</p>}
+          {error && <div className="mt-4"><ErrorBox message={error} /></div>}
+          {message && <div className="mt-4 rounded-lg border border-[#6EC1FF]/35 bg-[#6EC1FF]/20 p-3 text-sm text-[#0369A1]">{message}</div>}
+          <p className="mt-4 text-[#2A2A28]">{book.description}</p>
           <div className="mt-5 grid gap-3 text-sm md:grid-cols-3">
             <span><b>Category:</b> {book.category}</span><span><b>Topic:</b> {book.topic}</span><span><b>Shelf:</b> {book.shelfLocation}</span>
           </div>
@@ -63,7 +77,7 @@ const BookDetails = () => {
         <div className="card">
           <h3 className="font-bold">Reviews</h3>
           <div className="mt-3 space-y-3">
-            {book.reviews?.length ? book.reviews.map((r) => <div className="rounded-md border border-slate-200 p-3" key={r._id}><p className="font-semibold">{r.rating}/5 by {r.student?.name}</p><p className="text-sm text-slate-600">{r.comment}</p></div>) : <Empty title="No reviews yet" text="Be the first to rate it." />}
+            {book.reviews?.length ? book.reviews.map((r) => <div className="rounded-md border border-[#2A2A28]/10 p-3" key={r._id}><p className="font-semibold">{r.rating}/5 by {r.student?.name}</p><p className="text-sm text-[#5A5A55]">{r.comment}</p></div>) : <Empty title="No reviews yet" text="Be the first to rate it." />}
           </div>
         </div>
       </div>

@@ -1,20 +1,21 @@
 import { useEffect, useState } from "react";
 import { Library, Plus, Trash2, ArrowRight, CheckCircle2, XCircle, Clock, Search, BookOpen, RefreshCw, Send, Tag, MessageSquare, Inbox, BookMarked } from "lucide-react";
 import { api } from "../api/client";
+import ConfirmModal from "../components/ConfirmModal";
 import { Empty, ErrorBox, Loading } from "../components/State";
 import { useAuth } from "../context/AuthContext";
 
 const statusTone = {
-  available: "bg-emerald-50 text-emerald-700 border-emerald-200/50",
-  requested: "bg-amber-50 text-amber-700 border-amber-200/50",
-  borrowed: "bg-blue-50 text-blue-700 border-blue-200/50"
+  available: "bg-[#8BD35F]/20 text-[#2F6B1E] border-[#8BD35F]/40",
+  requested: "bg-[#F5E01A]/35 text-[#6B5B00] border-[#F5E01A]/60",
+  borrowed: "bg-[#6EC1FF]/25 text-[#0369A1] border-[#6EC1FF]/40"
 };
 
 const requestStatusTone = {
-  pending: "bg-amber-50 text-amber-700 border border-amber-200/60",
-  approved: "bg-blue-50 text-blue-700 border border-blue-200/60",
-  rejected: "bg-rose-50 text-rose-700 border border-rose-200/60",
-  returned: "bg-green-50 text-green-700 border border-green-200/60"
+  pending: "bg-[#F5E01A]/35 text-[#6B5B00] border border-[#F5E01A]/60",
+  approved: "bg-[#6EC1FF]/25 text-[#0369A1] border border-[#6EC1FF]/40",
+  rejected: "bg-[#FF7A5C]/20 text-[#B42318] border border-[#FF7A5C]/40",
+  returned: "bg-[#8BD35F]/25 text-[#2F6B1E] border border-[#8BD35F]/40"
 };
 
 const ShadowLibrary = () => {
@@ -46,6 +47,7 @@ const ShadowLibrary = () => {
 
   // Action notes
   const [actionNotes, setActionNotes] = useState({});
+  const [deleteTarget, setDeleteTarget] = useState(null);
 
   const loadData = () => {
     setLoading(true);
@@ -89,12 +91,17 @@ const ShadowLibrary = () => {
     }
   };
 
-  const handleDeleteBook = async (bookId, title) => {
-    if (!window.confirm(`Are you sure you want to remove "${title}" from your bookshelf?`)) return;
+  const handleDeleteBook = (bookId, title) => {
+    setDeleteTarget({ id: bookId, title });
+  };
 
+  const confirmDeleteBook = async () => {
+    if (!deleteTarget) return;
+    const { id, title } = deleteTarget;
+    setDeleteTarget(null);
     try {
-      await api(`/p2p/books/${bookId}`, { method: "DELETE" });
-      setMyBooks(myBooks.filter(b => b._id !== bookId));
+      await api(`/p2p/books/${id}`, { method: "DELETE" });
+      setMyBooks((prev) => prev.filter((b) => b._id !== id));
       setMessage(`"${title}" removed from your bookshelf.`);
     } catch (err) {
       setError(err.message);
@@ -152,20 +159,20 @@ const ShadowLibrary = () => {
       {/* Top Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">Shadow Library</h2>
-          <p className="text-sm text-slate-500 mt-1">Peer-to-Peer book lending network. Share your books and borrow course reference materials directly from peers.</p>
+          <h2 className="text-2xl font-extrabold text-[#2A2A28] tracking-tight">Shadow Library</h2>
+          <p className="text-sm text-[#5A5A55] mt-1">Peer-to-Peer book lending network. Share your books and borrow course reference materials directly from peers.</p>
         </div>
         <div className="flex flex-wrap gap-2.5 items-center">
           <button className="btn-secondary py-2 px-3.5 shadow-sm text-xs font-bold" onClick={loadData}>
-            <RefreshCw className="h-4 w-4 text-slate-500" /> Refresh Data
+            <RefreshCw className="h-4 w-4 text-[#5A5A55]" /> Refresh Data
           </button>
           
-          <div className="flex rounded-xl bg-slate-200/60 p-1 border border-slate-200">
+          <div className="flex rounded-xl bg-slate-200/60 p-1 border border-[#2A2A28]/10">
             {["marketplace", "bookshelf", "incoming", "outgoing"].map((tab) => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
-                className={`rounded-lg px-3.5 py-2 text-xs font-bold capitalize transition duration-150 ${activeTab === tab ? "bg-white text-blue-600 shadow-sm" : "text-slate-600 hover:text-slate-900"}`}
+                className={`rounded-lg px-3.5 py-2 text-xs font-bold capitalize transition duration-150 ${activeTab === tab ? "bg-white text-[#0369A1] shadow-sm" : "text-[#5A5A55] hover:text-[#2A2A28]"}`}
               >
                 {tab === "bookshelf" ? "My Bookshelf" : tab === "incoming" ? `Incoming Requests (${incomingRequests.filter(r => r.status === 'pending').length})` : tab === "outgoing" ? "Outgoing Loans" : "Marketplace"}
               </button>
@@ -185,10 +192,10 @@ const ShadowLibrary = () => {
       {activeTab === "marketplace" && (
         <div className="space-y-5">
           {/* Search bar */}
-          <div className="card max-w-xl relative p-0 border border-slate-200/80 shadow-sm">
-            <Search className="absolute left-3 top-3.5 h-4.5 w-4.5 text-slate-400" />
+          <div className="card max-w-xl relative p-0 border border-[#2A2A28]/10 shadow-sm">
+            <Search className="absolute left-3 top-3.5 h-4.5 w-4.5 text-[#5A5A55]" />
             <input
-              className="w-full bg-transparent pl-10 pr-4 py-3 text-sm outline-none placeholder:text-slate-400 font-medium"
+              className="w-full bg-transparent pl-10 pr-4 py-3 text-sm outline-none placeholder:text-[#5A5A55] font-medium"
               placeholder="Search marketplace books by title, author, category, or owner name..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -199,42 +206,42 @@ const ShadowLibrary = () => {
           {filteredBooks.length ? (
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {filteredBooks.map((book) => (
-                <div key={book._id} className="card bg-white border border-slate-200/80 rounded-2xl p-5 hover:shadow-lg transition duration-200 flex flex-col justify-between h-[250px]">
+                <div key={book._id} className="card bg-white border border-[#2A2A28]/10 rounded-2xl p-5 hover:shadow-lg transition duration-200 flex flex-col justify-between h-[250px]">
                   <div>
                     <div className="flex justify-between items-start gap-2">
-                      <span className={`inline-flex rounded-full border px-2 py-0.5 text-[10px] font-extrabold capitalize ${statusTone[book.status] || "bg-slate-50 text-slate-500"}`}>
+                      <span className={`inline-flex rounded-full border px-2 py-0.5 text-[10px] font-extrabold capitalize ${statusTone[book.status] || "bg-[#F5F1E6]/70 text-[#5A5A55]"}`}>
                         {book.status}
                       </span>
-                      <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">{book.category}</span>
+                      <span className="text-[10px] text-[#5A5A55] font-bold uppercase tracking-wider">{book.category}</span>
                     </div>
 
                     <div className="mt-3.5 flex gap-3 items-start">
-                      <div className="h-10 w-10 rounded-xl bg-blue-50/50 border border-blue-100 flex items-center justify-center text-blue-600 shrink-0">
+                      <div className="h-10 w-10 rounded-xl bg-[#6EC1FF]/20 border border-[#6EC1FF]/35 flex items-center justify-center text-[#0369A1] shrink-0">
                         <BookOpen className="h-5 w-5" />
                       </div>
                       <div className="min-w-0">
-                        <h4 className="font-extrabold text-slate-800 text-sm leading-snug line-clamp-2" title={book.title}>{book.title}</h4>
-                        <p className="text-xs text-slate-400 font-medium mt-0.5">{book.author}</p>
+                        <h4 className="font-extrabold text-[#2A2A28] text-sm leading-snug line-clamp-2" title={book.title}>{book.title}</h4>
+                        <p className="text-xs text-[#5A5A55] font-medium mt-0.5">{book.author}</p>
                       </div>
                     </div>
                     
-                    <p className="text-[11px] text-slate-500 line-clamp-3 mt-3">{book.description || "No description provided."}</p>
+                    <p className="text-[11px] text-[#5A5A55] line-clamp-3 mt-3">{book.description || "No description provided."}</p>
                   </div>
 
                   <div className="border-t border-slate-50 pt-3 flex justify-between items-center mt-3">
                     <div className="min-w-0">
-                      <p className="text-[10px] text-slate-400 font-bold uppercase">Owner</p>
-                      <p className="text-xs text-slate-600 font-semibold truncate max-w-[120px]">{book.owner?.name}</p>
+                      <p className="text-[10px] text-[#5A5A55] font-bold uppercase">Owner</p>
+                      <p className="text-xs text-[#5A5A55] font-semibold truncate max-w-[120px]">{book.owner?.name}</p>
                     </div>
                     {book.status === "available" ? (
                       <button
                         onClick={() => setRequestBook(book)}
-                        className="inline-flex items-center gap-1 bg-blue-600 hover:bg-blue-700 text-white rounded-lg px-3 py-1.5 text-xs font-bold transition"
+                        className="inline-flex items-center gap-1 bg-[#2A2A28] hover:bg-[#2A2A28]/90 text-white rounded-lg px-3 py-1.5 text-xs font-bold transition"
                       >
                         Request <ArrowRight className="h-3 w-3" />
                       </button>
                     ) : (
-                      <span className="text-xs text-slate-400 font-medium italic">Unavailable</span>
+                      <span className="text-xs text-[#5A5A55] font-medium italic">Unavailable</span>
                     )}
                   </div>
                 </div>
@@ -249,11 +256,11 @@ const ShadowLibrary = () => {
       {activeTab === "bookshelf" && (
         <div className="grid gap-6 lg:grid-cols-[1fr_2fr]">
           {/* Left panel: List a Book Form */}
-          <div className="card space-y-4 shadow-sm border border-slate-200/80 bg-white">
-            <h3 className="text-xs font-extrabold text-slate-800 uppercase tracking-wider">List a book to share</h3>
+          <div className="card space-y-4 shadow-sm border border-[#2A2A28]/10 bg-white">
+            <h3 className="text-xs font-extrabold text-[#2A2A28] uppercase tracking-wider">List a book to share</h3>
             <form onSubmit={handleListBook} className="space-y-4">
               <div>
-                <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">Book Title</label>
+                <label className="block text-[10px] font-bold text-[#5A5A55] uppercase tracking-wider">Book Title</label>
                 <input
                   className="input mt-1.5 text-xs"
                   placeholder="e.g. Introduction to Algorithms"
@@ -263,7 +270,7 @@ const ShadowLibrary = () => {
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">Author Name</label>
+                <label className="block text-[10px] font-bold text-[#5A5A55] uppercase tracking-wider">Author Name</label>
                 <input
                   className="input mt-1.5 text-xs"
                   placeholder="e.g. Thomas H. Cormen"
@@ -273,9 +280,9 @@ const ShadowLibrary = () => {
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">Category / Genre</label>
+                <label className="block text-[10px] font-bold text-[#5A5A55] uppercase tracking-wider">Category / Genre</label>
                 <select
-                  className="input mt-1.5 text-xs font-bold text-slate-700"
+                  className="input mt-1.5 text-xs font-bold text-[#2A2A28]"
                   value={newCategory}
                   onChange={(e) => setNewCategory(e.target.value)}
                 >
@@ -288,7 +295,7 @@ const ShadowLibrary = () => {
                 </select>
               </div>
               <div>
-                <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">Condition / Description</label>
+                <label className="block text-[10px] font-bold text-[#5A5A55] uppercase tracking-wider">Condition / Description</label>
                 <textarea
                   className="input mt-1.5 text-xs min-h-20 resize-none"
                   placeholder="Describe book condition, return terms, or details..."
@@ -303,42 +310,45 @@ const ShadowLibrary = () => {
           </div>
 
           {/* Right panel: Student owned Books list */}
-          <div className="card space-y-4 shadow-soft border border-slate-200/80 bg-white">
-            <h3 className="text-xs font-extrabold text-slate-800 uppercase tracking-wider">My Shared Books</h3>
+          <div className="card space-y-4 shadow-soft border border-[#2A2A28]/10 bg-white">
+            <h3 className="text-xs font-extrabold text-[#2A2A28] uppercase tracking-wider">My Shared Books</h3>
             {myBooks.length ? (
-              <div className="overflow-x-auto rounded-2xl border border-slate-200/60">
-                <table className="w-full text-left text-sm border-collapse">
-                  <thead>
-                    <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold text-xs uppercase tracking-wider">
-                      <th className="p-4">Book Details</th>
-                      <th className="py-4">Category</th>
-                      <th className="py-4">Status</th>
-                      <th className="p-4 text-right">Actions</th>
+              <div className="overflow-x-auto rounded-2xl border border-[#2A2A28]/10 bg-white shadow-[0_6px_18px_rgba(42,42,40,0.05)]">
+                <table className="w-full min-w-[620px] text-left text-sm border-collapse">
+                  <thead className="border-b border-[#2A2A28]/10 bg-[#F5F1E6]/70 text-[11px] font-bold uppercase tracking-wider text-[#5A5A55]">
+                    <tr>
+                      <th className="px-4 py-3.5 whitespace-nowrap">Book Details</th>
+                      <th className="px-4 py-3.5 whitespace-nowrap">Category</th>
+                      <th className="px-4 py-3.5 whitespace-nowrap">Status</th>
+                      <th className="px-4 py-3.5 text-right whitespace-nowrap">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-[#2A2A28]/5">
                     {myBooks.map((book) => (
-                      <tr key={book._id} className="align-middle hover:bg-slate-50/20 transition">
-                        <td className="p-4 flex gap-3 items-center">
-                          <div className="h-9 w-9 rounded-lg bg-blue-50/50 border border-blue-100 flex items-center justify-center text-blue-600 shrink-0">
-                            <BookOpen className="h-4 w-4" />
-                          </div>
-                          <div>
-                            <p className="font-semibold text-slate-800 leading-tight truncate max-w-[200px]">{book.title}</p>
-                            <p className="text-xs text-slate-400 font-medium mt-0.5">{book.author}</p>
+                      <tr key={book._id} className="align-middle transition hover:bg-[#F5F1E6]/40">
+                        <td className="px-4 py-3.5">
+                          <div className="flex items-center gap-3">
+                            <div className="h-9 w-9 rounded-lg bg-[#6EC1FF]/20 border border-[#6EC1FF]/35 flex items-center justify-center text-[#0369A1] shrink-0">
+                              <BookOpen className="h-4 w-4" />
+                            </div>
+                            <div className="min-w-0">
+                              <p className="max-w-[200px] truncate font-semibold text-[#2A2A28] leading-tight" title={book.title}>{book.title}</p>
+                              <p className="text-xs text-[#5A5A55] font-medium mt-0.5">{book.author}</p>
+                            </div>
                           </div>
                         </td>
-                        <td className="py-4 text-xs font-bold text-slate-500">{book.category}</td>
-                        <td className="py-4">
-                          <span className={`inline-flex rounded-full border px-2 py-0.5 text-[9px] font-extrabold capitalize ${statusTone[book.status] || "bg-slate-50 text-slate-505"}`}>
+                        <td className="px-4 py-3.5 text-xs font-semibold text-[#5A5A55] whitespace-nowrap">{book.category}</td>
+                        <td className="px-4 py-3.5 whitespace-nowrap">
+                          <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-bold capitalize ${statusTone[book.status] || "bg-[#F5F1E6] text-[#5A5A55] border-[#2A2A28]/10"}`}>
                             {book.status}
                           </span>
                         </td>
-                        <td className="p-4 text-right">
+                        <td className="px-4 py-3.5 text-right whitespace-nowrap">
                           <button
                             onClick={() => handleDeleteBook(book._id, book.title)}
                             disabled={book.status === "borrowed"}
-                            className="text-rose-600 hover:text-rose-800 disabled:opacity-40 p-2 hover:bg-rose-50 rounded-lg transition"
+                            className="inline-flex rounded-lg p-2 text-[#B42318] hover:bg-[#FF7A5C]/15 disabled:opacity-40 transition"
+                            title={book.status === "borrowed" ? "Cannot delete a borrowed book" : "Delete book"}
                           >
                             <Trash2 className="h-4 w-4" />
                           </button>
@@ -356,45 +366,45 @@ const ShadowLibrary = () => {
       )}
 
       {activeTab === "incoming" && (
-        <div className="card space-y-4 shadow-soft border border-slate-200/80 bg-white">
-          <h3 className="text-xs font-extrabold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
-            <Inbox className="h-4.5 w-4.5 text-blue-600" /> Incoming Borrow Requests
+        <div className="card space-y-4 shadow-soft border border-[#2A2A28]/10 bg-white">
+          <h3 className="text-xs font-extrabold text-[#2A2A28] uppercase tracking-wider flex items-center gap-1.5">
+            <Inbox className="h-4.5 w-4.5 text-[#0369A1]" /> Incoming Borrow Requests
           </h3>
           {incomingRequests.length ? (
-            <div className="overflow-x-auto rounded-2xl border border-slate-200/60">
-              <table className="w-full text-left text-sm border-collapse">
-                <thead>
-                  <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold text-xs uppercase tracking-wider">
-                    <th className="p-4">Borrower</th>
-                    <th className="py-4">Book Requested</th>
-                    <th className="py-4">Request Note</th>
-                    <th className="py-4">Status</th>
-                    <th className="p-4 text-right">Actions & Admin Notes</th>
+            <div className="overflow-x-auto rounded-2xl border border-[#2A2A28]/10 bg-white shadow-[0_6px_18px_rgba(42,42,40,0.05)]">
+              <table className="w-full min-w-[820px] text-left text-sm border-collapse">
+                <thead className="border-b border-[#2A2A28]/10 bg-[#F5F1E6]/70 text-[11px] font-bold uppercase tracking-wider text-[#5A5A55]">
+                  <tr>
+                    <th className="px-4 py-3.5 whitespace-nowrap">Borrower</th>
+                    <th className="px-4 py-3.5 whitespace-nowrap">Book Requested</th>
+                    <th className="px-4 py-3.5 whitespace-nowrap">Request Note</th>
+                    <th className="px-4 py-3.5 whitespace-nowrap">Status</th>
+                    <th className="px-4 py-3.5 text-right whitespace-nowrap">Actions & Notes</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[#2A2A28]/5">
                   {incomingRequests.map((req) => (
-                    <tr key={req._id} className="align-middle hover:bg-slate-50/20 transition">
-                      <td className="p-4">
-                        <p className="font-semibold text-slate-800 leading-tight">{req.borrower?.name}</p>
-                        <p className="text-xs text-slate-400 mt-0.5 font-medium">{req.borrower?.email}</p>
+                    <tr key={req._id} className="align-middle transition hover:bg-[#F5F1E6]/40">
+                      <td className="px-4 py-3.5">
+                        <p className="font-semibold text-[#2A2A28] leading-tight">{req.borrower?.name}</p>
+                        <p className="text-xs text-[#5A5A55] mt-0.5 font-medium">{req.borrower?.email}</p>
                       </td>
-                      <td className="py-4 font-semibold text-slate-800">{req.book?.title}</td>
-                      <td className="py-4 text-xs text-slate-500 italic max-w-[200px] truncate" title={req.message}>
+                      <td className="px-4 py-3.5 font-semibold text-[#2A2A28]">{req.book?.title}</td>
+                      <td className="max-w-[220px] truncate px-4 py-3.5 text-xs text-[#5A5A55] italic" title={req.message}>
                         "{req.message || "No notes written."}"
                       </td>
-                      <td className="py-4">
-                        <span className={`inline-flex rounded-full px-2 py-0.5 text-[9px] font-extrabold capitalize ${requestStatusTone[req.status] || "bg-slate-100"}`}>
+                      <td className="px-4 py-3.5 whitespace-nowrap">
+                        <span className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-bold capitalize ${requestStatusTone[req.status] || "bg-[#F5F1E6] text-[#5A5A55]"}`}>
                           {req.status}
                         </span>
                       </td>
-                      <td className="p-4">
+                      <td className="px-4 py-3.5 text-right">
                         <div className="flex flex-col items-end gap-2">
                           {req.status === "pending" && (
                             <div className="w-full max-w-[240px]">
                               <input
                                 type="text"
-                                className="input py-1 px-2.5 text-xs placeholder:text-slate-400 w-full"
+                                className="input py-1 px-2.5 text-xs placeholder:text-[#5A5A55] w-full"
                                 placeholder="Response note (optional)..."
                                 value={actionNotes[req._id] || ""}
                                 onChange={(e) => setActionNotes({ ...actionNotes, [req._id]: e.target.value })}
@@ -413,7 +423,7 @@ const ShadowLibrary = () => {
                                 </button>
                                 <button
                                   onClick={() => handleProcessRequest(req._id, "reject")}
-                                  className="inline-flex items-center gap-1 rounded border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 px-3 py-1.5 text-xs font-bold transition"
+                                  className="inline-flex items-center gap-1 rounded border border-[#FF7A5C]/30 bg-[#FF7A5C]/15 text-[#B42318] hover:bg-[#FF7A5C]/15 px-3 py-1.5 text-xs font-bold transition"
                                 >
                                   <XCircle className="h-3.5 w-3.5" /> Reject
                                 </button>
@@ -423,14 +433,14 @@ const ShadowLibrary = () => {
                             {req.status === "approved" && (
                               <button
                                 onClick={() => handleProcessRequest(req._id, "return")}
-                                className="inline-flex items-center gap-1 rounded bg-blue-600 text-white hover:bg-blue-700 px-3 py-1.5 text-xs font-bold transition"
+                                className="inline-flex items-center gap-1 rounded-lg bg-[#2A2A28] text-white hover:bg-[#2A2A28]/90 px-3 py-1.5 text-xs font-bold transition"
                               >
                                 Fulfill Return
                               </button>
                             )}
 
                             {["returned", "rejected"].includes(req.status) && (
-                              <span className="text-xs text-slate-400 font-medium italic">
+                              <span className="text-xs text-[#5A5A55] font-medium italic">
                                 {req.notes ? `"${req.notes}"` : "Completed"}
                               </span>
                             )}
@@ -449,37 +459,37 @@ const ShadowLibrary = () => {
       )}
 
       {activeTab === "outgoing" && (
-        <div className="card space-y-4 shadow-soft border border-slate-200/80 bg-white">
-          <h3 className="text-xs font-extrabold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
-            <BookMarked className="h-4.5 w-4.5 text-blue-600" /> Outgoing Borrow Logs
+        <div className="card space-y-4 shadow-soft border border-[#2A2A28]/10 bg-white">
+          <h3 className="text-xs font-extrabold text-[#2A2A28] uppercase tracking-wider flex items-center gap-1.5">
+            <BookMarked className="h-4.5 w-4.5 text-[#0369A1]" /> Outgoing Borrow Logs
           </h3>
           {outgoingRequests.length ? (
-            <div className="overflow-x-auto rounded-2xl border border-slate-200/60">
-              <table className="w-full text-left text-sm border-collapse">
-                <thead>
-                  <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold text-xs uppercase tracking-wider">
-                    <th className="p-4">Owner</th>
-                    <th className="py-4">Book Title</th>
-                    <th className="py-4">Requested On</th>
-                    <th className="py-4">Status</th>
-                    <th className="p-4 text-right">Actions / Notes</th>
+            <div className="overflow-x-auto rounded-2xl border border-[#2A2A28]/10 bg-white shadow-[0_6px_18px_rgba(42,42,40,0.05)]">
+              <table className="w-full min-w-[760px] text-left text-sm border-collapse">
+                <thead className="border-b border-[#2A2A28]/10 bg-[#F5F1E6]/70 text-[11px] font-bold uppercase tracking-wider text-[#5A5A55]">
+                  <tr>
+                    <th className="px-4 py-3.5 whitespace-nowrap">Owner</th>
+                    <th className="px-4 py-3.5 whitespace-nowrap">Book Title</th>
+                    <th className="px-4 py-3.5 whitespace-nowrap">Requested On</th>
+                    <th className="px-4 py-3.5 whitespace-nowrap">Status</th>
+                    <th className="px-4 py-3.5 text-right whitespace-nowrap">Actions / Notes</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[#2A2A28]/5">
                   {outgoingRequests.map((req) => (
-                    <tr key={req._id} className="align-middle hover:bg-slate-50/20 transition">
-                      <td className="p-4">
-                        <p className="font-semibold text-slate-800 leading-tight">{req.owner?.name}</p>
-                        <p className="text-xs text-slate-400 mt-0.5 font-medium">{req.owner?.email}</p>
+                    <tr key={req._id} className="align-middle transition hover:bg-[#F5F1E6]/40">
+                      <td className="px-4 py-3.5">
+                        <p className="font-semibold text-[#2A2A28] leading-tight">{req.owner?.name}</p>
+                        <p className="text-xs text-[#5A5A55] mt-0.5 font-medium">{req.owner?.email}</p>
                       </td>
-                      <td className="py-4 font-semibold text-slate-800">{req.book?.title}</td>
-                      <td className="py-4 text-xs text-slate-500">{new Date(req.createdAt).toLocaleDateString()}</td>
-                      <td className="py-4">
-                        <span className={`inline-flex rounded-full px-2 py-0.5 text-[9px] font-extrabold capitalize ${requestStatusTone[req.status] || "bg-slate-100"}`}>
+                      <td className="px-4 py-3.5 font-semibold text-[#2A2A28]">{req.book?.title}</td>
+                      <td className="px-4 py-3.5 text-xs font-medium text-[#5A5A55] whitespace-nowrap">{new Date(req.createdAt).toLocaleDateString()}</td>
+                      <td className="px-4 py-3.5 whitespace-nowrap">
+                        <span className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-bold capitalize ${requestStatusTone[req.status] || "bg-[#F5F1E6] text-[#5A5A55]"}`}>
                           {req.status}
                         </span>
                       </td>
-                      <td className="p-4 text-right">
+                      <td className="px-4 py-3.5 text-right whitespace-nowrap">
                         {req.status === "approved" ? (
                           <button
                             onClick={() => handleProcessRequest(req._id, "return")}
@@ -488,7 +498,7 @@ const ShadowLibrary = () => {
                             Mark as Returned
                           </button>
                         ) : (
-                          <span className="text-xs text-slate-400 font-medium italic">
+                          <span className="text-xs text-[#5A5A55] font-medium italic">
                             {req.notes ? `"${req.notes}"` : "Waiting for peer action"}
                           </span>
                         )}
@@ -506,21 +516,21 @@ const ShadowLibrary = () => {
 
       {/* Borrow Request Confirmation Dialog */}
       {requestBook && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-          <form onSubmit={handleSendBorrowRequest} className="card max-w-md w-full space-y-4 shadow-2xl border border-slate-200">
-            <div className="flex justify-between items-center border-b border-slate-100 pb-3">
-              <h3 className="font-extrabold text-slate-900 text-sm">Borrow Book Request</h3>
-              <button type="button" onClick={() => setRequestBook(null)} className="text-slate-400 hover:text-slate-600 text-xs font-bold">Close</button>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#2A2A28]/50 backdrop-blur-sm">
+          <form onSubmit={handleSendBorrowRequest} className="w-full max-w-md space-y-4 rounded-2xl border-2 border-[#2A2A28] bg-white p-6 shadow-[6px_6px_0px_#2A2A28]">
+            <div className="flex justify-between items-center border-b border-[#2A2A28]/10 pb-3">
+              <h3 className="font-extrabold text-[#2A2A28] text-sm">Borrow Book Request</h3>
+              <button type="button" onClick={() => setRequestBook(null)} className="text-[#5A5A55] hover:text-[#2A2A28] text-xs font-bold">Close</button>
             </div>
             
-            <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200/40">
-              <p className="text-[10px] font-bold text-slate-400 uppercase">Target Book</p>
-              <h4 className="font-extrabold text-slate-800 text-sm mt-0.5">{requestBook.title}</h4>
-              <p className="text-xs text-slate-500 mt-0.5">{requestBook.author}</p>
+            <div className="bg-[#F5F1E6]/60 p-3.5 rounded-xl border border-[#2A2A28]/10">
+              <p className="text-[10px] font-bold text-[#5A5A55] uppercase tracking-wider">Target Book</p>
+              <h4 className="font-extrabold text-[#2A2A28] text-sm mt-0.5">{requestBook.title}</h4>
+              <p className="text-xs text-[#5A5A55] mt-0.5">{requestBook.author}</p>
             </div>
 
             <div>
-              <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">Message to owner</label>
+              <label className="block text-[10px] font-bold text-[#5A5A55] uppercase tracking-wider">Message to owner</label>
               <textarea
                 className="input mt-1.5 text-xs min-h-24 resize-none"
                 placeholder="Hi, I need this book for my exams next week. I promise to return it within 7 days!"
@@ -548,6 +558,15 @@ const ShadowLibrary = () => {
           </form>
         </div>
       )}
+
+      <ConfirmModal
+        open={Boolean(deleteTarget)}
+        title="Remove Shared Book"
+        message={deleteTarget ? `Remove "${deleteTarget.title}" from your shared bookshelf?` : ""}
+        confirmLabel="Remove Book"
+        onConfirm={confirmDeleteBook}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </div>
   );
 };

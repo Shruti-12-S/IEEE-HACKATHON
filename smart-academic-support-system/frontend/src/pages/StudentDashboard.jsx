@@ -4,18 +4,35 @@ import { Link } from "react-router-dom";
 import { api } from "../api/client";
 import { useAuth } from "../context/AuthContext";
 import StatCard from "../components/StatCard";
-import { Empty, Loading } from "../components/State";
+import { Empty, ErrorBox, Loading } from "../components/State";
 import { fmtDate } from "../utils/format";
 
 const StudentDashboard = () => {
   const { user } = useAuth();
   const [data, setData] = useState({ issues: [], roadmaps: [], notifications: [], reservations: [], recommendations: [] });
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   const load = () => {
     setLoading(true);
-    Promise.all([api("/issues/my"), api("/roadmaps/my"), api("/notifications"), api("/reservations/my"), api("/recommendations/books")])
-      .then(([issues, roadmaps, notifications, reservations, recommendations]) => setData({ issues, roadmaps, notifications, reservations, recommendations: recommendations.recommendations || [] }))
+    setError("");
+    Promise.all([
+      api("/issues/my"),
+      api("/roadmaps/my"),
+      api("/notifications"),
+      api("/reservations/my"),
+      api("/recommendations/books")
+    ])
+      .then(([issues, roadmaps, notifications, reservations, recommendations]) =>
+        setData({
+          issues,
+          roadmaps,
+          notifications,
+          reservations,
+          recommendations: recommendations.recommendations || []
+        })
+      )
+      .catch((err) => setError(err.message || "Failed to load dashboard data."))
       .finally(() => setLoading(false));
   };
 
@@ -24,33 +41,48 @@ const StudentDashboard = () => {
   }, []);
 
   if (loading) return <Loading label="Loading your dashboard" />;
-  const active = data.issues.filter((i) => i.status === "approved");
+  const active = data.issues.filter((i) => ["approved", "return_requested"].includes(i.status));
 
-  const getDueStatus = (dueDateStr) => {
-    const due = new Date(dueDateStr);
+  const getDueStatus = (issue) => {
+    if (issue.status === "return_requested") {
+      return { label: "Return pending", style: "bg-[#E8C4FF]/35 border-[#E8C4FF] text-[#2A2A28]" };
+    }
+    if (!issue.dueDate) {
+      return { label: "No due date", style: "bg-[#F5F1E6]/70 border-[#2A2A28]/10 text-[#5A5A55]" };
+    }
+    const due = new Date(issue.dueDate);
+    if (Number.isNaN(due.getTime())) {
+      return { label: "No due date", style: "bg-[#F5F1E6]/70 border-[#2A2A28]/10 text-[#5A5A55]" };
+    }
     const today = new Date();
     const diffTime = due - today;
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    if (diffDays < 0) return { label: "Overdue", style: "bg-rose-50 border-rose-100 text-rose-800" };
-    if (diffDays <= 3) return { label: `Due in ${diffDays}d`, style: "bg-amber-50 border-amber-200 text-amber-800" };
-    return { label: `Due in ${diffDays}d`, style: "bg-slate-50 border-slate-200 text-slate-600" };
+    if (diffDays < 0) return { label: "Overdue", style: "bg-[#FF7A5C]/15 border-[#FF7A5C]/30 text-[#B42318]" };
+    if (diffDays === 0) return { label: "Due today", style: "bg-[#F5E01A]/30 border-[#E5C800]/50 text-[#6B5B00]" };
+    if (diffDays <= 3) return { label: `Due in ${diffDays}d`, style: "bg-[#F5E01A]/30 border-[#F5E01A]/50 text-[#6B5B00]" };
+    return { label: `Due in ${diffDays}d`, style: "bg-[#F5F1E6]/70 border-[#2A2A28]/10 text-[#5A5A55]" };
   };
 
   return (
     <div className="space-y-6">
       {/* Welcome Greeting Banner */}
-      <div className="rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-indigo-700 p-6 text-white shadow-lg relative overflow-hidden">
-        <div className="absolute top-0 right-0 h-40 w-40 rounded-full bg-white/5 blur-2xl pointer-events-none" />
-        <div className="absolute bottom-0 left-0 h-32 w-32 rounded-full bg-white/5 blur-2xl pointer-events-none" />
+      <div
+        className="rounded-2xl bg-[#2A2A28] p-6 sm:p-7 text-[#F5F1E6] shadow-[0_10px_28px_rgba(42,42,40,0.12)] relative overflow-hidden"
+        style={{
+          backgroundColor: "#2A2A28",
+          backgroundImage:
+            "radial-gradient(circle at 92% 18%, rgba(139, 211, 95, 0.24) 0%, transparent 42%), radial-gradient(circle at 75% 110%, rgba(245, 224, 26, 0.16) 0%, transparent 38%)",
+        }}
+      >
         <div className="relative space-y-2">
-          <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider backdrop-blur-sm">
-            Student Dashboard
+          <span className="inline-block rounded-full bg-[#F5E01A] px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#2A2A28]">
+            CampusShelf Student
           </span>
-          <h2 className="text-2xl font-extrabold sm:text-3xl">
-            {user?.loginCount === 1 ? `Welcome, ${user?.name || "Student"}!` : `Welcome back, ${user?.name || "Student"}!`} 🎓
+          <h2 className="text-2xl font-extrabold sm:text-3xl tracking-tight text-white">
+            {user?.loginCount === 1 ? `Welcome, ${user?.name || "Student"}!` : `Welcome back, ${user?.name || "Student"}!`}
           </h2>
-          <p className="max-w-xl text-sm text-blue-100 leading-relaxed">
-            Manage your library borrow logs, check your custom AI-generated roadmaps, and review recommendations for your courses.
+          <p className="max-w-xl text-sm text-[#F5F1E6]/80 leading-relaxed">
+            Manage your borrowed books, follow guided skill roadmaps, and explore personalized reading recommendations.
           </p>
         </div>
       </div>
@@ -58,11 +90,18 @@ const StudentDashboard = () => {
       {/* Page Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-bold text-slate-900">Your Academic Activity</h2>
-          <p className="text-sm text-slate-500 font-medium">Real-time status of your books, roadmaps, and alerts.</p>
+          <h2 className="text-lg font-bold text-[#2A2A28]">Your Academic Activity</h2>
+          <p className="text-sm text-[#5A5A55] font-medium">Real-time status of your books, roadmaps, and alerts.</p>
         </div>
-        <button className="btn-secondary" onClick={load}><RefreshCw className="h-4 w-4" /> Refresh</button>
+        <button
+          className="inline-flex items-center gap-2 rounded-xl border border-[#2A2A28]/15 bg-white px-4 py-2 text-sm font-semibold text-[#2A2A28] shadow-sm transition hover:bg-[#F5E01A]/35"
+          onClick={load}
+        >
+          <RefreshCw className="h-4 w-4" /> Refresh
+        </button>
       </div>
+
+      {error && <ErrorBox message={error} />}
 
       {/* Grid of Stat Cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
@@ -76,26 +115,26 @@ const StudentDashboard = () => {
       {/* 3-Column Actions Section */}
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Issued Books */}
-        <section className="card flex flex-col justify-between">
+        <section className="rounded-2xl border border-[#2A2A28]/10 bg-white p-5 shadow-[0_6px_18px_rgba(42,42,40,0.05)] flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h2 className="font-bold text-slate-800 flex items-center gap-2 text-sm">
-                <BookOpen className="h-4.5 w-4.5 text-blue-500" /> Current Issued Books
+            <div className="flex items-center justify-between border-b border-[#2A2A28]/10 pb-3">
+              <h2 className="font-bold text-[#2A2A28] flex items-center gap-2 text-sm">
+                <BookOpen className="h-4 w-4 text-[#0369A1]" /> Current Issued Books
               </h2>
-              <Link className="text-xs font-bold text-brand hover:underline" to="/issued">View All</Link>
+              <Link className="text-xs font-bold text-[#0369A1] hover:underline" to="/issued">View All</Link>
             </div>
             <div className="mt-4 space-y-3">
               {active.length ? active.map((issue) => {
-                const dueStatus = getDueStatus(issue.dueDate);
+                const dueStatus = getDueStatus(issue);
                 return (
                   <div className={`rounded-xl border p-3 flex justify-between items-start gap-2.5 transition hover:shadow-sm ${dueStatus.style}`} key={issue._id}>
                     <div className="min-w-0">
-                      <p className="font-bold text-slate-850 truncate text-sm">{issue.book?.title}</p>
-                      <p className="text-xs text-slate-500 mt-1 flex items-center gap-1">
+                      <p className="font-bold text-[#2A2A28] truncate text-sm">{issue.book?.title}</p>
+                      <p className="text-xs text-[#5A5A55] mt-1 flex items-center gap-1">
                         <Calendar className="h-3.5 w-3.5" /> Due {fmtDate(issue.dueDate)}
                       </p>
                     </div>
-                    <span className="rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wide uppercase shrink-0 bg-white shadow-sm border border-slate-100">
+                    <span className="rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wide uppercase shrink-0 bg-white shadow-sm border border-[#2A2A28]/10">
                       {dueStatus.label}
                     </span>
                   </div>
@@ -106,23 +145,23 @@ const StudentDashboard = () => {
         </section>
 
         {/* Roadmap Progress */}
-        <section className="card flex flex-col justify-between">
+        <section className="rounded-2xl border border-[#2A2A28]/10 bg-white p-5 shadow-[0_6px_18px_rgba(42,42,40,0.05)] flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h2 className="font-bold text-slate-800 flex items-center gap-2 text-sm">
-                <Target className="h-4.5 w-4.5 text-indigo-500" /> Latest Roadmaps
+            <div className="flex items-center justify-between border-b border-[#2A2A28]/10 pb-3">
+              <h2 className="font-bold text-[#2A2A28] flex items-center gap-2 text-sm">
+                <Target className="h-4 w-4 text-[#4D8B2A]" /> Latest Roadmaps
               </h2>
-              <Link className="text-xs font-bold text-brand hover:underline" to="/progress">Track</Link>
+              <Link className="text-xs font-bold text-[#0369A1] hover:underline" to="/progress">Track</Link>
             </div>
             <div className="mt-4 space-y-4">
               {data.roadmaps.slice(0, 3).map((roadmap) => (
                 <div key={roadmap._id} className="space-y-1.5 p-1">
-                  <div className="flex justify-between text-xs font-semibold text-slate-700">
+                  <div className="flex justify-between text-xs font-semibold text-[#2A2A28]">
                     <span className="truncate pr-2">{roadmap.skill}</span>
-                    <span className="text-mint shrink-0">{roadmap.progress}%</span>
+                    <span className="text-[#2F6B1E] shrink-0 font-bold">{roadmap.progress}%</span>
                   </div>
-                  <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
-                    <div className="h-2 rounded-full bg-mint transition-all duration-300" style={{ width: `${roadmap.progress}%` }} />
+                  <div className="h-2.5 w-full rounded-full bg-[#F5F1E6] overflow-hidden">
+                    <div className="h-2.5 rounded-full bg-[#8BD35F] transition-all duration-300" style={{ width: `${roadmap.progress}%` }} />
                   </div>
                 </div>
               ))}
@@ -132,19 +171,19 @@ const StudentDashboard = () => {
         </section>
 
         {/* Unread Alerts */}
-        <section className="card flex flex-col justify-between">
+        <section className="rounded-2xl border border-[#2A2A28]/10 bg-white p-5 shadow-[0_6px_18px_rgba(42,42,40,0.05)] flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h2 className="font-bold text-slate-800 flex items-center gap-2 text-sm">
-                <Bell className="h-4.5 w-4.5 text-rose-500" /> Unread Alerts
+            <div className="flex items-center justify-between border-b border-[#2A2A28]/10 pb-3">
+              <h2 className="font-bold text-[#2A2A28] flex items-center gap-2 text-sm">
+                <Bell className="h-4 w-4 text-[#B42318]" /> Unread Alerts
               </h2>
-              <Link className="text-xs font-bold text-brand hover:underline" to="/notifications">Open</Link>
+              <Link className="text-xs font-bold text-[#0369A1] hover:underline" to="/notifications">Open</Link>
             </div>
             <div className="mt-4 space-y-3">
               {data.notifications.filter((n) => !n.read).slice(0, 3).map((n) => (
-                <div className="rounded-xl border border-blue-100 bg-blue-50/40 p-3 relative overflow-hidden transition hover:bg-blue-50/60 animate-pulse" key={n._id}>
-                  <p className="font-bold text-xs text-slate-800">{n.title}</p>
-                  <p className="text-xs text-slate-600 mt-1 line-clamp-2">{n.message}</p>
+                <div className="rounded-xl border border-[#F5E01A]/50 bg-[#F5E01A]/20 p-3 relative overflow-hidden transition hover:bg-[#F5E01A]/30" key={n._id}>
+                  <p className="font-bold text-xs text-[#2A2A28]">{n.title}</p>
+                  <p className="text-xs text-[#5A5A55] mt-1 line-clamp-2">{n.message}</p>
                 </div>
               ))}
               {!data.notifications.filter((n) => !n.read).length && <Empty title="No unread alerts" text="You've read all alerts." />}
@@ -156,21 +195,21 @@ const StudentDashboard = () => {
       {/* 2-Column Actions Section */}
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Reservations Waitlist */}
-        <section className="card">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-            <h2 className="font-bold text-slate-800 flex items-center gap-2 text-sm">
-              <Clock className="h-4.5 w-4.5 text-teal-500" /> Reservations Waitlist
+        <section className="rounded-2xl border border-[#2A2A28]/10 bg-white p-5 shadow-[0_6px_18px_rgba(42,42,40,0.05)]">
+          <div className="flex items-center justify-between border-b border-[#2A2A28]/10 pb-3">
+            <h2 className="font-bold text-[#2A2A28] flex items-center gap-2 text-sm">
+              <Clock className="h-4 w-4 text-[#5A5A55]" /> Reservations Waitlist
             </h2>
-            <Link className="text-xs font-bold text-brand hover:underline" to="/my-reservations">Manage</Link>
+            <Link className="text-xs font-bold text-[#0369A1] hover:underline" to="/my-reservations">Manage</Link>
           </div>
           <div className="mt-4 space-y-3">
             {data.reservations.filter((r) => r.status === "active").slice(0, 3).map((r) => (
-              <div className="rounded-xl border border-slate-200 p-3 flex justify-between items-center gap-2 hover:bg-slate-50 transition" key={r._id}>
+              <div className="rounded-xl border border-[#2A2A28]/10 bg-[#F5F1E6]/40 p-3 flex justify-between items-center gap-2 hover:bg-[#F5F1E6]/70 transition" key={r._id}>
                 <div className="min-w-0 flex-1">
-                  <p className="font-semibold text-slate-800 truncate text-sm">{r.book?.title}</p>
-                  <p className="text-xs text-slate-500 mt-0.5">Author: {r.book?.author}</p>
+                  <p className="font-semibold text-[#2A2A28] truncate text-sm">{r.book?.title}</p>
+                  <p className="text-xs text-[#5A5A55] mt-0.5">Author: {r.book?.author}</p>
                 </div>
-                <span className="rounded-lg bg-teal-55 border border-teal-150 px-2.5 py-1 text-xs font-bold text-teal-700 shrink-0">
+                <span className="rounded-lg bg-[#E8C4FF]/60 px-2.5 py-1 text-xs font-bold text-[#2A2A28] shrink-0">
                   Queue #{r.queuePosition}
                 </span>
               </div>
@@ -180,24 +219,28 @@ const StudentDashboard = () => {
         </section>
 
         {/* Recommended Books */}
-        <section className="card">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-            <h2 className="font-bold text-slate-800 flex items-center gap-2 text-sm">
-              <Award className="h-4.5 w-4.5 text-amber-500" /> Recommended Books
+        <section className="rounded-2xl border border-[#2A2A28]/10 bg-white p-5 shadow-[0_6px_18px_rgba(42,42,40,0.05)]">
+          <div className="flex items-center justify-between border-b border-[#2A2A28]/10 pb-3">
+            <h2 className="font-bold text-[#2A2A28] flex items-center gap-2 text-sm">
+              <Award className="h-4 w-4 text-[#C7AC00]" /> Recommended Books
             </h2>
-            <Link className="text-xs font-bold text-brand hover:underline" to="/recommendations">Explore</Link>
+            <Link className="text-xs font-bold text-[#0369A1] hover:underline" to="/recommendations">Explore</Link>
           </div>
           <div className="mt-4 space-y-3">
             {data.recommendations.slice(0, 3).map((book) => (
-              <div className="rounded-xl border border-slate-200 p-3 hover:bg-slate-50 transition flex justify-between items-start gap-3" key={book._id}>
+              <Link
+                to={`/books/${book._id}`}
+                className="rounded-xl border border-[#2A2A28]/10 bg-[#F5F1E6]/40 p-3 hover:border-[#2A2A28]/25 hover:bg-[#F5F1E6]/80 transition flex justify-between items-start gap-3"
+                key={book._id}
+              >
                 <div className="min-w-0">
-                  <p className="font-semibold text-slate-800 text-sm truncate">{book.title}</p>
-                  <p className="text-xs text-slate-500 mt-1 line-clamp-1 italic">"{book.reason}"</p>
+                  <p className="font-semibold text-[#2A2A28] text-sm truncate">{book.title}</p>
+                  <p className="text-xs text-[#5A5A55] mt-1 line-clamp-1 italic">"{book.reason}"</p>
                 </div>
-                <span className="rounded bg-blue-50 px-1.5 py-0.5 text-[10px] font-bold text-brand shrink-0">
+                <span className="rounded-full bg-[#6EC1FF]/25 px-2.5 py-0.5 text-[10px] font-bold text-[#0369A1] shrink-0">
                   {book.category}
                 </span>
-              </div>
+              </Link>
             ))}
             {!data.recommendations.length && <Empty title="No recommendations yet" text="Refine your interests in profile to start." />}
           </div>

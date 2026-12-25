@@ -48,14 +48,14 @@ const StudentProfile = () => {
       </section>
       <form className="card space-y-4" onSubmit={submit}>
         <h3 className="font-bold">Edit preferences</h3>
-        {message && <div className="rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-700">{message}</div>}
+        {message && <div className="rounded-xl border border-[#8BD35F]/60 bg-[#8BD35F]/20 p-3.5 text-sm font-semibold text-[#2A2A28]">{message}</div>}
         {error && <ErrorBox message={error} />}
         <label className="block text-sm font-medium">Name<input className="input mt-1" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
         <label className="block text-sm font-medium">Department<input className="input mt-1" value={form.department} onChange={(e) => setForm({ ...form, department: e.target.value })} /></label>
         <label className="block text-sm font-medium">Interests<input className="input mt-1" value={form.interests} onChange={(e) => setForm({ ...form, interests: e.target.value })} placeholder="AI Engineering, Python, Cloud" /></label>
         <label className="block text-sm font-medium">Favorite genres<input className="input mt-1" value={form.favoriteGenres} onChange={(e) => setForm({ ...form, favoriteGenres: e.target.value })} /></label>
         <label className="block text-sm font-medium">Favorite authors<input className="input mt-1" value={form.favoriteAuthors} onChange={(e) => setForm({ ...form, favoriteAuthors: e.target.value })} /></label>
-        <button className="btn-primary">Save profile</button>
+        <button className="inline-flex items-center justify-center rounded-xl bg-[#2A2A28] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#2A2A28]/90">Save profile</button>
       </form>
     </div>
   );

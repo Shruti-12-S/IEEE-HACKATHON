@@ -22,14 +22,31 @@ const BookSearch = () => {
 
   useEffect(() => {
     setLoading(true);
-    api("/books")
-      .then((allBooks) => {
+    Promise.all([
+      api("/books"),
+      api("/issues/my").catch(() => []),
+      api("/reservations/my").catch(() => [])
+    ])
+      .then(([allBooks, myIssues, myReservations]) => {
         const titles = [...new Set(allBooks.map((b) => b.title).filter(Boolean))].sort();
         const authors = [...new Set(allBooks.map((b) => b.author).filter(Boolean))].sort();
         const categories = [...new Set(allBooks.map((b) => b.category).filter(Boolean))].sort();
         const topics = [...new Set(allBooks.map((b) => b.topic).filter(Boolean))].sort();
         setOptions({ titles, authors, categories, topics });
         setBooks(allBooks);
+
+        const activeBookIds = new Set();
+        myIssues.forEach((issue) => {
+          if (["pending", "approved", "return_requested"].includes(issue.status) && issue.book?._id) {
+            activeBookIds.add(issue.book._id);
+          }
+        });
+        myReservations.forEach((reservation) => {
+          if (reservation.status === "active" && reservation.book?._id) {
+            activeBookIds.add(reservation.book._id);
+          }
+        });
+        setRequestedBookIds(activeBookIds);
       })
       .catch((err) => {
         setMessage(err.message);
@@ -89,15 +106,15 @@ const BookSearch = () => {
           Available
         </label>
         
-        <button className="btn-primary" onClick={load}>Search</button>
+        <button className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#2A2A28] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#2A2A28]/90" onClick={load}>Search</button>
       </div>
 
       {message && (
         isError ? (
           <ErrorBox message={message} />
         ) : (
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-semibold text-emerald-850 animate-fade-in flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 shrink-0" />
+          <div className="rounded-xl border border-[#8BD35F]/60 bg-[#8BD35F]/20 p-4 text-sm font-semibold text-[#2A2A28] flex items-center gap-2">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#4D8B2A] shrink-0" />
             {message}
           </div>
         )
@@ -119,7 +136,7 @@ const BookSearch = () => {
                 book={book} 
                 action={
                   <button 
-                    className="btn-primary flex-1 flex items-center justify-center gap-2 disabled:bg-slate-100 disabled:text-slate-500 disabled:border-slate-200 disabled:opacity-100 disabled:cursor-not-allowed" 
+                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#2A2A28] px-3 py-2 text-sm font-semibold text-white transition hover:bg-[#2A2A28]/90 disabled:bg-[#F5F1E6] disabled:text-[#5A5A55] disabled:border disabled:border-[#2A2A28]/10 disabled:cursor-not-allowed" 
                     onClick={() => !isRequested && request(book)}
                     disabled={isRequested}
                   >

@@ -33,7 +33,7 @@ const Notifications = () => {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-2xl font-bold">Notifications</h2>
-          <p className="text-sm text-slate-500">Due date reminders, approval updates, reservation alerts, and fines.</p>
+          <p className="text-sm text-[#5A5A55]">Due date reminders, approval updates, reservation alerts, and fines.</p>
         </div>
         <button className="btn-secondary" onClick={markAll} disabled={!notifications.some((item) => !item.read)}><CheckCheck className="h-4 w-4" /> Mark all read</button>
       </div>
@@ -41,16 +41,16 @@ const Notifications = () => {
       {notifications.length ? (
         <div className="space-y-3">
           {notifications.map((notification) => (
-            <div className={`rounded-lg border p-4 ${notification.read ? "border-slate-200 bg-white" : "border-blue-200 bg-blue-50"}`} key={notification._id}>
+            <div className={`rounded-2xl border p-4 transition ${notification.read ? "border-[#2A2A28]/10 bg-white" : "border-[#E5C800]/50 bg-[#F5E01A]/20"}`} key={notification._id}>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="font-semibold">{notification.title}</p>
-                  <p className="mt-1 text-sm text-slate-600">{notification.message}</p>
-                  <p className="mt-2 text-xs text-slate-500">{fmtDate(notification.createdAt)} - {notification.type}</p>
+                  <p className="mt-1 text-sm text-[#5A5A55]">{notification.message}</p>
+                  <p className="mt-2 text-xs text-[#5A5A55]">{fmtDate(notification.createdAt)} - {notification.type}</p>
                 </div>
                 <div className="flex gap-2">
                   {!notification.read && <button className="btn-secondary" onClick={() => markRead(notification._id)}>Read</button>}
-                  <button className="btn-secondary text-rose-600" onClick={() => remove(notification._id)}><Trash2 className="h-4 w-4" /></button>
+                  <button className="btn-secondary text-[#B42318]" onClick={() => remove(notification._id)}><Trash2 className="h-4 w-4" /></button>
                 </div>
               </div>
             </div>
