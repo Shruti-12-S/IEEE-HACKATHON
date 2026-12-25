@@ -27,26 +27,26 @@ const StudentReservations = () => {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-2xl font-bold">My Reservations</h2>
-        <p className="text-sm text-[#5A5A55]">Track unavailable books you reserved and your queue position.</p>
+        <h2 className="text-xl sm:text-2xl font-bold text-[#2A2A28]">My Reservations</h2>
+        <p className="text-xs sm:text-sm text-[#5A5A55]">Track unavailable books you reserved and your queue position.</p>
       </div>
-      {message && <div className="rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-700">{message}</div>}
+      {message && <div className="rounded-xl border border-[#8BD35F]/50 bg-[#8BD35F]/20 p-3 text-xs sm:text-sm font-semibold text-[#2F6B1E]">{message}</div>}
       {error && <ErrorBox message={error} />}
       {reservations.length ? (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-3 sm:gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {reservations.map((reservation) => (
-            <div className="card" key={reservation._id}>
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <h3 className="font-bold">{reservation.book?.title}</h3>
-                  <p className="text-sm text-[#5A5A55]">{reservation.book?.author}</p>
+            <div className="card min-w-0" key={reservation._id}>
+              <div className="flex items-start justify-between gap-2.5">
+                <div className="min-w-0">
+                  <h3 className="font-bold text-[#2A2A28] break-words">{reservation.book?.title}</h3>
+                  <p className="text-xs sm:text-sm text-[#5A5A55] truncate">{reservation.book?.author}</p>
                 </div>
-                <span className="rounded-full bg-[#E8C4FF]/60 px-2.5 py-1 text-xs font-bold text-[#2A2A28]">{reservation.status}</span>
+                <span className="shrink-0 rounded-full bg-[#E8C4FF]/60 px-2.5 py-1 text-[11px] font-bold capitalize text-[#2A2A28]">{reservation.status}</span>
               </div>
-              <p className="mt-3 text-sm text-[#5A5A55]">Queue position: #{reservation.queuePosition}</p>
-              <p className="text-sm text-[#5A5A55]">Available copies: {reservation.book?.availableCopies}/{reservation.book?.totalCopies}</p>
-              <p className="text-sm text-[#5A5A55]">Reserved on {fmtDate(reservation.createdAt)}</p>
-              {reservation.status === "active" && <button className="btn-secondary mt-4 text-[#B42318]" onClick={() => cancel(reservation._id)}>Cancel reservation</button>}
+              <p className="mt-3 text-xs sm:text-sm text-[#5A5A55]">Queue position: #{reservation.queuePosition}</p>
+              <p className="text-xs sm:text-sm text-[#5A5A55]">Available copies: {reservation.book?.availableCopies}/{reservation.book?.totalCopies}</p>
+              <p className="text-xs sm:text-sm text-[#5A5A55]">Reserved on {fmtDate(reservation.createdAt)}</p>
+              {reservation.status === "active" && <button className="btn-secondary mt-4 w-full sm:w-auto text-[#B42318]" onClick={() => cancel(reservation._id)}>Cancel reservation</button>}
             </div>
           ))}
         </div>

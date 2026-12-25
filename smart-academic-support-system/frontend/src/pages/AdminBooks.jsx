@@ -223,18 +223,18 @@ const AdminBooks = () => {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="text-2xl font-bold text-[#2A2A28]">Admin Book Management</h2>
-          <p className="text-sm text-[#5A5A55]">Add, edit, delete, search, bulk import CSV, and manage inventory.</p>
+        <div className="min-w-0">
+          <h2 className="text-xl sm:text-2xl font-bold text-[#2A2A28]">Admin Book Management</h2>
+          <p className="text-xs sm:text-sm text-[#5A5A55]">Add, edit, delete, search, bulk import CSV, and manage inventory.</p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex w-full sm:w-auto flex-wrap gap-2">
           <input ref={fileInputRef} type="file" accept=".csv" className="hidden" onChange={handleImportCsv} />
-          <button className="btn-secondary" onClick={downloadSampleCsv}>Sample CSV</button>
-          <button className="btn-secondary" onClick={() => fileInputRef.current?.click()}><Upload className="h-4 w-4" /> Import CSV</button>
+          <button className="btn-secondary flex-1 sm:flex-initial text-xs sm:text-sm" onClick={downloadSampleCsv}>Sample CSV</button>
+          <button className="btn-secondary flex-1 sm:flex-initial text-xs sm:text-sm" onClick={() => fileInputRef.current?.click()}><Upload className="h-4 w-4" /> Import CSV</button>
         </div>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3 xl:grid-cols-6">
         <StatCard label="Titles" value={stats.totalTitles} icon={LibraryBig} />
         <StatCard label="Total Copies" value={stats.totalCopies} icon={PackageCheck} tone="teal" />
         <StatCard label="Available" value={stats.availableCopies} icon={PackageCheck} tone="blue" />
@@ -246,52 +246,56 @@ const AdminBooks = () => {
       {message && <div className="rounded-xl border border-[#8BD35F]/60 bg-[#8BD35F]/20 p-3.5 text-sm font-semibold text-[#2A2A28]">{message}</div>}
       {error && <ErrorBox message={error} />}
 
-      <form className="card space-y-4" onSubmit={submit}>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="font-bold">{editing ? "Edit book" : "Add new book"}</h3>
-          {editing && <button type="button" className="btn-secondary" onClick={resetForm}><RotateCcw className="h-4 w-4" /> Cancel edit</button>}
+      <form className="card min-w-0 space-y-4" onSubmit={submit}>
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <h3 className="font-bold text-[#2A2A28]">{editing ? "Edit book" : "Add new book"}</h3>
+          {editing && <button type="button" className="btn-secondary text-xs" onClick={resetForm}><RotateCcw className="h-4 w-4" /> Cancel edit</button>}
         </div>
-        <div className="grid gap-3 md:grid-cols-3">
-          <input className="input" placeholder="Title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required />
-          <input className="input" placeholder="Author" value={form.author} onChange={(e) => setForm({ ...form, author: e.target.value })} required />
-          <input className="input" placeholder="ISBN" value={form.isbn || ""} onChange={(e) => setForm({ ...form, isbn: e.target.value })} />
-          <input className="input" placeholder="Category" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} required />
-          <input className="input" placeholder="Topic" value={form.topic} onChange={(e) => setForm({ ...form, topic: e.target.value })} required />
-          <input className="input" placeholder="Shelf location" value={form.shelfLocation} onChange={(e) => setForm({ ...form, shelfLocation: e.target.value })} />
-          <input className="input" min="0" type="number" placeholder="Total copies" value={form.totalCopies} onChange={(e) => setForm({ ...form, totalCopies: e.target.value })} />
-          <input className="input" min="0" type="number" placeholder="Available copies" value={form.availableCopies} onChange={(e) => setForm({ ...form, availableCopies: e.target.value })} />
-          <input className="input" placeholder="Tags, comma separated" value={form.tags} onChange={(e) => setForm({ ...form, tags: e.target.value })} />
-          <input className="input md:col-span-2" placeholder="Cover image URL" value={form.coverUrl} onChange={(e) => setForm({ ...form, coverUrl: e.target.value })} />
-          <button className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#2A2A28] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#2A2A28]/90"><Plus className="h-4 w-4" /> {editing ? "Update book" : "Add book"}</button>
-          <textarea className="input md:col-span-3" rows="3" placeholder="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+        <div className="grid gap-3 grid-cols-1 sm:grid-cols-2 md:grid-cols-3">
+          <input className="input min-w-0" placeholder="Title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required />
+          <input className="input min-w-0" placeholder="Author" value={form.author} onChange={(e) => setForm({ ...form, author: e.target.value })} required />
+          <input className="input min-w-0" placeholder="ISBN" value={form.isbn || ""} onChange={(e) => setForm({ ...form, isbn: e.target.value })} />
+          <input className="input min-w-0" placeholder="Category" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} required />
+          <input className="input min-w-0" placeholder="Topic" value={form.topic} onChange={(e) => setForm({ ...form, topic: e.target.value })} required />
+          <input className="input min-w-0" placeholder="Shelf location" value={form.shelfLocation} onChange={(e) => setForm({ ...form, shelfLocation: e.target.value })} />
+          <input className="input min-w-0" min="0" type="number" placeholder="Total copies" value={form.totalCopies} onChange={(e) => setForm({ ...form, totalCopies: e.target.value })} />
+          <input className="input min-w-0" min="0" type="number" placeholder="Available copies" value={form.availableCopies} onChange={(e) => setForm({ ...form, availableCopies: e.target.value })} />
+          <input className="input min-w-0" placeholder="Tags, comma separated" value={form.tags} onChange={(e) => setForm({ ...form, tags: e.target.value })} />
+          <input className="input min-w-0 sm:col-span-2" placeholder="Cover image URL" value={form.coverUrl} onChange={(e) => setForm({ ...form, coverUrl: e.target.value })} />
+          <button className="inline-flex w-full sm:col-span-2 md:col-span-1 items-center justify-center gap-2 rounded-xl bg-[#2A2A28] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#2A2A28]/90"><Plus className="h-4 w-4" /> {editing ? "Update book" : "Add book"}</button>
+          <textarea className="input min-w-0 sm:col-span-2 md:col-span-3" rows="3" placeholder="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
         </div>
       </form>
 
-      <section className="card grid gap-3 md:grid-cols-[1.5fr_1fr_1fr_1fr_auto]">
-        <div className="relative">
-          <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+      <section className="card min-w-0 grid gap-3 grid-cols-1 sm:grid-cols-2 md:grid-cols-[1.5fr_1fr_1fr_1fr_auto]">
+        <div className="relative min-w-0 sm:col-span-2 md:col-span-1">
+          <Search className="absolute left-3 top-2.5 h-4 w-4 text-[#5A5A55]" />
           <input className="input pl-9" placeholder="Search title, author, tag, ISBN" value={filters.q} onChange={(e) => setFilters({ ...filters, q: e.target.value })} />
         </div>
-        <select className="input" value={filters.category} onChange={(e) => setFilters({ ...filters, category: e.target.value })}>
+        <select className="input min-w-0" value={filters.category} onChange={(e) => setFilters({ ...filters, category: e.target.value })}>
           <option value="">All categories</option>
           {categories.map((category) => <option key={category}>{category}</option>)}
         </select>
-        <select className="input" value={filters.topic} onChange={(e) => setFilters({ ...filters, topic: e.target.value })}>
+        <select className="input min-w-0" value={filters.topic} onChange={(e) => setFilters({ ...filters, topic: e.target.value })}>
           <option value="">All topics</option>
           {topics.map((topic) => <option key={topic}>{topic}</option>)}
         </select>
-        <select className="input" value={filters.availability} onChange={(e) => setFilters({ ...filters, availability: e.target.value })}>
+        <select className="input min-w-0" value={filters.availability} onChange={(e) => setFilters({ ...filters, availability: e.target.value })}>
           <option value="all">All stock</option>
           <option value="available">Available</option>
           <option value="low">Low stock</option>
           <option value="unavailable">Unavailable</option>
         </select>
-        <button className="btn-secondary" onClick={() => setFilters({ q: "", category: "", topic: "", availability: "all" })}>Clear</button>
+        <button className="btn-secondary w-full sm:col-span-2 md:col-span-1 md:w-auto" onClick={() => setFilters({ q: "", category: "", topic: "", availability: "all" })}>Clear</button>
       </section>
 
       {books.length ? (
-        <div className="overflow-x-auto rounded-2xl border border-[#2A2A28]/10 bg-white shadow-[0_6px_18px_rgba(42,42,40,0.05)]">
-          <table className="w-full min-w-[1040px] text-left text-sm border-collapse">
+        <div className="min-w-0 rounded-2xl border border-[#2A2A28]/10 bg-white shadow-[0_6px_18px_rgba(42,42,40,0.05)] overflow-hidden">
+          <p className="border-b border-[#2A2A28]/10 bg-[#F5F1E6]/50 px-4 py-1.5 text-[11px] font-semibold text-[#5A5A55] md:hidden">
+            Swipe table horizontally to see inventory &amp; actions →
+          </p>
+          <div className="w-full overflow-x-auto">
+          <table className="w-full min-w-[1000px] text-left text-sm border-collapse">
             <thead className="border-b border-[#2A2A28]/10 bg-[#F5F1E6]/70 text-[11px] font-bold uppercase tracking-wider text-[#5A5A55]">
               <tr>
                 <th className="px-4 py-3.5 whitespace-nowrap">Book</th>
@@ -355,7 +359,8 @@ const AdminBooks = () => {
               ))}
             </tbody>
           </table>
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#2A2A28]/10 bg-[#F5F1E6]/60 px-4 py-3 text-xs font-semibold text-[#5A5A55]">
+          </div>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 border-t border-[#2A2A28]/10 bg-[#F5F1E6]/60 px-4 py-3 text-xs font-semibold text-[#5A5A55]">
             <span>
               Showing {(safePage - 1) * pageSize + 1}–{Math.min(safePage * pageSize, books.length)} of {books.length} books
             </span>

@@ -67,7 +67,7 @@ const StudentDashboard = () => {
     <div className="space-y-6">
       {/* Welcome Greeting Banner */}
       <div
-        className="rounded-2xl bg-[#2A2A28] p-6 sm:p-7 text-[#F5F1E6] shadow-[0_10px_28px_rgba(42,42,40,0.12)] relative overflow-hidden"
+        className="rounded-2xl bg-[#2A2A28] p-5 sm:p-7 text-[#F5F1E6] shadow-[0_10px_28px_rgba(42,42,40,0.12)] relative overflow-hidden"
         style={{
           backgroundColor: "#2A2A28",
           backgroundImage:
@@ -75,13 +75,13 @@ const StudentDashboard = () => {
         }}
       >
         <div className="relative space-y-2">
-          <span className="inline-block rounded-full bg-[#F5E01A] px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#2A2A28]">
+          <span className="inline-block rounded-full bg-[#F5E01A] px-3 py-1 text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#2A2A28]">
             CampusShelf Student
           </span>
-          <h2 className="text-2xl font-extrabold sm:text-3xl tracking-tight text-white">
+          <h2 className="text-xl font-extrabold sm:text-3xl tracking-tight text-white">
             {user?.loginCount === 1 ? `Welcome, ${user?.name || "Student"}!` : `Welcome back, ${user?.name || "Student"}!`}
           </h2>
-          <p className="max-w-xl text-sm text-[#F5F1E6]/80 leading-relaxed">
+          <p className="max-w-xl text-xs sm:text-sm text-[#F5F1E6]/80 leading-relaxed">
             Manage your borrowed books, follow guided skill roadmaps, and explore personalized reading recommendations.
           </p>
         </div>
@@ -104,37 +104,37 @@ const StudentDashboard = () => {
       {error && <ErrorBox message={error} />}
 
       {/* Grid of Stat Cards */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
         <StatCard label="Active Books" value={active.length} icon={BookOpen} tone="blue" />
-        <StatCard label="Pending Requests" value={data.issues.filter((i) => i.status === "pending").length} icon={Clock} tone="amber" />
+        <StatCard label="Pending" value={data.issues.filter((i) => i.status === "pending").length} icon={Clock} tone="amber" />
         <StatCard label="Reservations" value={data.reservations.filter((r) => r.status === "active").length} icon={Timer} tone="teal" />
         <StatCard label="Roadmaps" value={data.roadmaps.length} icon={Target} tone="blue" />
-        <StatCard label="Unread Alerts" value={data.notifications.filter((n) => !n.read).length} icon={Sparkles} tone="rose" />
+        <StatCard label="Unread Alerts" value={data.notifications.filter((n) => !n.read).length} icon={Sparkles} tone="rose" className="col-span-2 lg:col-span-1" />
       </div>
 
       {/* 3-Column Actions Section */}
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid gap-4 sm:gap-6 lg:grid-cols-3">
         {/* Issued Books */}
-        <section className="rounded-2xl border border-[#2A2A28]/10 bg-white p-5 shadow-[0_6px_18px_rgba(42,42,40,0.05)] flex flex-col justify-between">
+        <section className="rounded-2xl border border-[#2A2A28]/10 bg-white p-4 sm:p-5 shadow-[0_6px_18px_rgba(42,42,40,0.05)] flex flex-col justify-between min-w-0">
           <div>
-            <div className="flex items-center justify-between border-b border-[#2A2A28]/10 pb-3">
+            <div className="flex items-center justify-between gap-2 border-b border-[#2A2A28]/10 pb-3">
               <h2 className="font-bold text-[#2A2A28] flex items-center gap-2 text-sm">
-                <BookOpen className="h-4 w-4 text-[#0369A1]" /> Current Issued Books
+                <BookOpen className="h-4 w-4 shrink-0 text-[#0369A1]" /> Current Issued Books
               </h2>
-              <Link className="text-xs font-bold text-[#0369A1] hover:underline" to="/issued">View All</Link>
+              <Link className="shrink-0 text-xs font-bold text-[#0369A1] hover:underline" to="/issued">View All</Link>
             </div>
             <div className="mt-4 space-y-3">
               {active.length ? active.map((issue) => {
                 const dueStatus = getDueStatus(issue);
                 return (
-                  <div className={`rounded-xl border p-3 flex justify-between items-start gap-2.5 transition hover:shadow-sm ${dueStatus.style}`} key={issue._id}>
+                  <div className={`rounded-xl border p-3 flex flex-col sm:flex-row sm:justify-between sm:items-start gap-2 transition hover:shadow-sm ${dueStatus.style}`} key={issue._id}>
                     <div className="min-w-0">
                       <p className="font-bold text-[#2A2A28] truncate text-sm">{issue.book?.title}</p>
                       <p className="text-xs text-[#5A5A55] mt-1 flex items-center gap-1">
-                        <Calendar className="h-3.5 w-3.5" /> Due {fmtDate(issue.dueDate)}
+                        <Calendar className="h-3.5 w-3.5 shrink-0" /> Due {fmtDate(issue.dueDate)}
                       </p>
                     </div>
-                    <span className="rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wide uppercase shrink-0 bg-white shadow-sm border border-[#2A2A28]/10">
+                    <span className="self-start rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wide uppercase shrink-0 bg-white shadow-sm border border-[#2A2A28]/10">
                       {dueStatus.label}
                     </span>
                   </div>
@@ -145,7 +145,7 @@ const StudentDashboard = () => {
         </section>
 
         {/* Roadmap Progress */}
-        <section className="rounded-2xl border border-[#2A2A28]/10 bg-white p-5 shadow-[0_6px_18px_rgba(42,42,40,0.05)] flex flex-col justify-between">
+        <section className="rounded-2xl border border-[#2A2A28]/10 bg-white p-4 sm:p-5 shadow-[0_6px_18px_rgba(42,42,40,0.05)] flex flex-col justify-between min-w-0">
           <div>
             <div className="flex items-center justify-between border-b border-[#2A2A28]/10 pb-3">
               <h2 className="font-bold text-[#2A2A28] flex items-center gap-2 text-sm">
@@ -171,13 +171,13 @@ const StudentDashboard = () => {
         </section>
 
         {/* Unread Alerts */}
-        <section className="rounded-2xl border border-[#2A2A28]/10 bg-white p-5 shadow-[0_6px_18px_rgba(42,42,40,0.05)] flex flex-col justify-between">
+        <section className="rounded-2xl border border-[#2A2A28]/10 bg-white p-4 sm:p-5 shadow-[0_6px_18px_rgba(42,42,40,0.05)] flex flex-col justify-between min-w-0">
           <div>
-            <div className="flex items-center justify-between border-b border-[#2A2A28]/10 pb-3">
+            <div className="flex items-center justify-between gap-2 border-b border-[#2A2A28]/10 pb-3">
               <h2 className="font-bold text-[#2A2A28] flex items-center gap-2 text-sm">
-                <Bell className="h-4 w-4 text-[#B42318]" /> Unread Alerts
+                <Bell className="h-4 w-4 shrink-0 text-[#B42318]" /> Unread Alerts
               </h2>
-              <Link className="text-xs font-bold text-[#0369A1] hover:underline" to="/notifications">Open</Link>
+              <Link className="shrink-0 text-xs font-bold text-[#0369A1] hover:underline" to="/notifications">Open</Link>
             </div>
             <div className="mt-4 space-y-3">
               {data.notifications.filter((n) => !n.read).slice(0, 3).map((n) => (
@@ -193,21 +193,21 @@ const StudentDashboard = () => {
       </div>
 
       {/* 2-Column Actions Section */}
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-4 sm:gap-6 lg:grid-cols-2">
         {/* Reservations Waitlist */}
-        <section className="rounded-2xl border border-[#2A2A28]/10 bg-white p-5 shadow-[0_6px_18px_rgba(42,42,40,0.05)]">
-          <div className="flex items-center justify-between border-b border-[#2A2A28]/10 pb-3">
+        <section className="rounded-2xl border border-[#2A2A28]/10 bg-white p-4 sm:p-5 shadow-[0_6px_18px_rgba(42,42,40,0.05)] min-w-0">
+          <div className="flex items-center justify-between gap-2 border-b border-[#2A2A28]/10 pb-3">
             <h2 className="font-bold text-[#2A2A28] flex items-center gap-2 text-sm">
-              <Clock className="h-4 w-4 text-[#5A5A55]" /> Reservations Waitlist
+              <Clock className="h-4 w-4 shrink-0 text-[#5A5A55]" /> Reservations Waitlist
             </h2>
-            <Link className="text-xs font-bold text-[#0369A1] hover:underline" to="/my-reservations">Manage</Link>
+            <Link className="shrink-0 text-xs font-bold text-[#0369A1] hover:underline" to="/my-reservations">Manage</Link>
           </div>
           <div className="mt-4 space-y-3">
             {data.reservations.filter((r) => r.status === "active").slice(0, 3).map((r) => (
               <div className="rounded-xl border border-[#2A2A28]/10 bg-[#F5F1E6]/40 p-3 flex justify-between items-center gap-2 hover:bg-[#F5F1E6]/70 transition" key={r._id}>
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold text-[#2A2A28] truncate text-sm">{r.book?.title}</p>
-                  <p className="text-xs text-[#5A5A55] mt-0.5">Author: {r.book?.author}</p>
+                  <p className="text-xs text-[#5A5A55] mt-0.5 truncate">Author: {r.book?.author}</p>
                 </div>
                 <span className="rounded-lg bg-[#E8C4FF]/60 px-2.5 py-1 text-xs font-bold text-[#2A2A28] shrink-0">
                   Queue #{r.queuePosition}
@@ -219,25 +219,25 @@ const StudentDashboard = () => {
         </section>
 
         {/* Recommended Books */}
-        <section className="rounded-2xl border border-[#2A2A28]/10 bg-white p-5 shadow-[0_6px_18px_rgba(42,42,40,0.05)]">
-          <div className="flex items-center justify-between border-b border-[#2A2A28]/10 pb-3">
+        <section className="rounded-2xl border border-[#2A2A28]/10 bg-white p-4 sm:p-5 shadow-[0_6px_18px_rgba(42,42,40,0.05)] min-w-0">
+          <div className="flex items-center justify-between gap-2 border-b border-[#2A2A28]/10 pb-3">
             <h2 className="font-bold text-[#2A2A28] flex items-center gap-2 text-sm">
-              <Award className="h-4 w-4 text-[#C7AC00]" /> Recommended Books
+              <Award className="h-4 w-4 shrink-0 text-[#C7AC00]" /> Recommended Books
             </h2>
-            <Link className="text-xs font-bold text-[#0369A1] hover:underline" to="/recommendations">Explore</Link>
+            <Link className="shrink-0 text-xs font-bold text-[#0369A1] hover:underline" to="/recommendations">Explore</Link>
           </div>
           <div className="mt-4 space-y-3">
             {data.recommendations.slice(0, 3).map((book) => (
               <Link
                 to={`/books/${book._id}`}
-                className="rounded-xl border border-[#2A2A28]/10 bg-[#F5F1E6]/40 p-3 hover:border-[#2A2A28]/25 hover:bg-[#F5F1E6]/80 transition flex justify-between items-start gap-3"
+                className="rounded-xl border border-[#2A2A28]/10 bg-[#F5F1E6]/40 p-3 hover:border-[#2A2A28]/25 hover:bg-[#F5F1E6]/80 transition flex flex-col sm:flex-row sm:justify-between sm:items-start gap-2 sm:gap-3"
                 key={book._id}
               >
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <p className="font-semibold text-[#2A2A28] text-sm truncate">{book.title}</p>
                   <p className="text-xs text-[#5A5A55] mt-1 line-clamp-1 italic">"{book.reason}"</p>
                 </div>
-                <span className="rounded-full bg-[#6EC1FF]/25 px-2.5 py-0.5 text-[10px] font-bold text-[#0369A1] shrink-0">
+                <span className="self-start max-w-[140px] truncate rounded-full bg-[#6EC1FF]/25 px-2.5 py-0.5 text-[10px] font-bold text-[#0369A1] shrink-0">
                   {book.category}
                 </span>
               </Link>

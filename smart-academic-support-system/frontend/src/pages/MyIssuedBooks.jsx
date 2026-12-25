@@ -37,7 +37,7 @@ const MyIssuedBooks = () => {
       <h2 className="text-2xl font-bold">My Issued Books</h2>
       {message && <div className="rounded-xl border border-[#8BD35F]/60 bg-[#8BD35F]/20 p-3.5 text-sm font-semibold text-[#2A2A28]">{message}</div>}
       {error && <div className="rounded-xl border border-[#FF7A5C]/40 bg-[#FF7A5C]/15 p-3.5 text-sm font-semibold text-[#B42318]">{error}</div>}
-      {issues.length ? <div className="overflow-x-auto rounded-2xl border border-[#2A2A28]/10 bg-white shadow-[0_6px_18px_rgba(42,42,40,0.05)]">
+      {issues.length ? <div className="min-w-0 w-full overflow-x-auto rounded-2xl border border-[#2A2A28]/10 bg-white shadow-[0_6px_18px_rgba(42,42,40,0.05)]">
         <table className="w-full min-w-[780px] text-left text-sm border-collapse">
           <thead className="border-b border-[#2A2A28]/10 bg-[#F5F1E6]/70 text-[11px] font-bold uppercase tracking-wider text-[#5A5A55]">
             <tr>

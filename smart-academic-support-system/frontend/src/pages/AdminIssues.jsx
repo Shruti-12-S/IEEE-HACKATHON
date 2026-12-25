@@ -118,113 +118,111 @@ const AdminIssues = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-extrabold text-[#2A2A28] tracking-tight">Issue Request Management</h2>
-          <p className="text-sm text-[#5A5A55] mt-1">Approve, reject, cancel, extend due dates, record book returns, and monitor overdue fines.</p>
+      <div className="flex flex-wrap items-start justify-between gap-3 sm:gap-4">
+        <div className="min-w-0">
+          <h2 className="text-xl sm:text-2xl font-extrabold text-[#2A2A28] tracking-tight">Issue Request Management</h2>
+          <p className="text-xs sm:text-sm text-[#5A5A55] mt-1">Approve, reject, cancel, extend due dates, record book returns, and monitor overdue fines.</p>
         </div>
-        <div className="flex flex-wrap gap-2.5">
-          <button className="btn-secondary py-2 px-3.5 shadow-sm text-xs font-bold" onClick={load}>
-            <RefreshCw className="h-4 w-4 text-[#5A5A55]" /> Refresh
-          </button>
-        </div>
+        <button className="btn-secondary shrink-0 py-2 px-3.5 shadow-sm text-xs font-bold" onClick={load}>
+          <RefreshCw className="h-4 w-4 text-[#5A5A55]" /> Refresh
+        </button>
       </div>
 
       {/* Modern Detailed Stats Row */}
-      <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7">
         {/* Total */}
-        <div className="card flex items-center justify-between border-[#2A2A28]/10 bg-white p-4.5 hover:shadow-md transition duration-200">
-          <div>
-            <p className="text-[11px] font-bold text-[#5A5A55] uppercase tracking-wider">Total Requests</p>
-            <p className="mt-1.5 text-2xl font-extrabold text-[#2A2A28]">{stats.total}</p>
+        <div className="card flex items-center justify-between gap-2 border-[#2A2A28]/10 bg-white p-3 sm:p-4 hover:shadow-md transition duration-200 min-w-0">
+          <div className="min-w-0">
+            <p className="text-[10px] sm:text-[11px] font-bold text-[#5A5A55] uppercase tracking-wider truncate">Total</p>
+            <p className="mt-1 text-xl sm:text-2xl font-extrabold text-[#2A2A28] tabular-nums">{stats.total}</p>
           </div>
-          <div className="rounded-xl p-2.5 bg-[#F5F1E6]/70 text-[#5A5A55] border border-[#2A2A28]/10">
-            <Clock className="h-5 w-5" />
+          <div className="shrink-0 rounded-xl p-2 sm:p-2.5 bg-[#F5F1E6]/70 text-[#5A5A55] border border-[#2A2A28]/10">
+            <Clock className="h-4 w-4 sm:h-5 sm:w-5" />
           </div>
         </div>
 
         {/* Pending */}
-        <div className="card flex items-center justify-between border-[#F5E01A]/50 bg-[#F5E01A]/30 p-4.5 hover:shadow-md transition duration-200">
-          <div>
-            <p className="text-[11px] font-bold text-[#6B5B00] uppercase tracking-wider">Pending</p>
-            <p className="mt-1.5 text-2xl font-extrabold text-[#6B5B00]">{stats.pending}</p>
+        <div className="card flex items-center justify-between gap-2 border-[#F5E01A]/50 bg-[#F5E01A]/30 p-3 sm:p-4 hover:shadow-md transition duration-200 min-w-0">
+          <div className="min-w-0">
+            <p className="text-[10px] sm:text-[11px] font-bold text-[#6B5B00] uppercase tracking-wider truncate">Pending</p>
+            <p className="mt-1 text-xl sm:text-2xl font-extrabold text-[#6B5B00] tabular-nums">{stats.pending}</p>
           </div>
-          <div className="rounded-xl p-2.5 bg-[#F5E01A]/30 text-[#6B5B00] border border-[#F5E01A]/50">
-            <Timer className="h-5 w-5" />
+          <div className="shrink-0 rounded-xl p-2 sm:p-2.5 bg-[#F5E01A]/30 text-[#6B5B00] border border-[#F5E01A]/50">
+            <Timer className="h-4 w-4 sm:h-5 sm:w-5" />
           </div>
         </div>
 
         {/* Approved */}
-        <div className="card flex items-center justify-between border-[#6EC1FF]/35 bg-[#6EC1FF]/20 p-4.5 hover:shadow-md transition duration-200">
-          <div>
-            <p className="text-[11px] font-bold text-[#0369A1] uppercase tracking-wider">Active / Out</p>
-            <p className="mt-1.5 text-2xl font-extrabold text-[#0369A1]">{stats.approved}</p>
+        <div className="card flex items-center justify-between gap-2 border-[#6EC1FF]/35 bg-[#6EC1FF]/20 p-3 sm:p-4 hover:shadow-md transition duration-200 min-w-0">
+          <div className="min-w-0">
+            <p className="text-[10px] sm:text-[11px] font-bold text-[#0369A1] uppercase tracking-wider truncate">Active / Out</p>
+            <p className="mt-1 text-xl sm:text-2xl font-extrabold text-[#0369A1] tabular-nums">{stats.approved}</p>
           </div>
-          <div className="rounded-xl p-2.5 bg-[#6EC1FF]/20 text-[#0369A1] border border-[#6EC1FF]/35">
-            <CheckCircle2 className="h-5 w-5" />
+          <div className="shrink-0 rounded-xl p-2 sm:p-2.5 bg-[#6EC1FF]/20 text-[#0369A1] border border-[#6EC1FF]/35">
+            <CheckCircle2 className="h-4 w-4 sm:h-5 sm:w-5" />
           </div>
         </div>
 
         {/* Return Requests */}
-        <div className="card flex items-center justify-between border-purple-200/70 bg-purple-50/20 p-4.5 hover:shadow-md transition duration-200">
-          <div>
-            <p className="text-[11px] font-bold text-purple-600 uppercase tracking-wider">Return Req.</p>
-            <p className="mt-1.5 text-2xl font-extrabold text-purple-700">{stats.returnRequested}</p>
+        <div className="card flex items-center justify-between gap-2 border-[#E8C4FF]/60 bg-[#E8C4FF]/25 p-3 sm:p-4 hover:shadow-md transition duration-200 min-w-0">
+          <div className="min-w-0">
+            <p className="text-[10px] sm:text-[11px] font-bold text-[#6B21A8] uppercase tracking-wider truncate">Return Req.</p>
+            <p className="mt-1 text-xl sm:text-2xl font-extrabold text-[#6B21A8] tabular-nums">{stats.returnRequested}</p>
           </div>
-          <div className="rounded-xl p-2.5 bg-purple-50 text-purple-600 border border-purple-200/50">
-            <RotateCcw className="h-5 w-5" />
+          <div className="shrink-0 rounded-xl p-2 sm:p-2.5 bg-[#E8C4FF]/35 text-[#6B21A8] border border-[#E8C4FF]/60">
+            <RotateCcw className="h-4 w-4 sm:h-5 sm:w-5" />
           </div>
         </div>
 
         {/* Overdue */}
-        <div className="card flex items-center justify-between border-[#FF7A5C]/30 bg-[#FF7A5C]/15 p-4.5 hover:shadow-md transition duration-200">
-          <div>
-            <p className="text-[11px] font-bold text-[#B42318] uppercase tracking-wider">Overdue</p>
-            <p className={`mt-1.5 text-2xl font-extrabold text-[#B42318] ${stats.overdue > 0 ? "animate-pulse text-red-600" : ""}`}>{stats.overdue}</p>
+        <div className="card flex items-center justify-between gap-2 border-[#FF7A5C]/30 bg-[#FF7A5C]/15 p-3 sm:p-4 hover:shadow-md transition duration-200 min-w-0">
+          <div className="min-w-0">
+            <p className="text-[10px] sm:text-[11px] font-bold text-[#B42318] uppercase tracking-wider truncate">Overdue</p>
+            <p className={`mt-1 text-xl sm:text-2xl font-extrabold text-[#B42318] tabular-nums ${stats.overdue > 0 ? "animate-pulse" : ""}`}>{stats.overdue}</p>
           </div>
-          <div className="rounded-xl p-2.5 bg-[#FF7A5C]/15 text-[#B42318] border border-[#FF7A5C]/30">
-            <AlertCircle className="h-5 w-5" />
+          <div className="shrink-0 rounded-xl p-2 sm:p-2.5 bg-[#FF7A5C]/15 text-[#B42318] border border-[#FF7A5C]/30">
+            <AlertCircle className="h-4 w-4 sm:h-5 sm:w-5" />
           </div>
         </div>
 
         {/* Due Soon */}
-        <div className="card flex items-center justify-between border-[#F5E01A]/50 bg-[#F5E01A]/30 p-4.5 hover:shadow-md transition duration-200">
-          <div>
-            <p className="text-[11px] font-bold text-[#6B5B00] tracking-wider uppercase">Due Soon</p>
-            <p className="mt-1.5 text-2xl font-extrabold text-[#6B5B00]">{stats.dueSoon}</p>
+        <div className="card flex items-center justify-between gap-2 border-[#F5E01A]/50 bg-[#F5E01A]/30 p-3 sm:p-4 hover:shadow-md transition duration-200 min-w-0">
+          <div className="min-w-0">
+            <p className="text-[10px] sm:text-[11px] font-bold text-[#6B5B00] tracking-wider uppercase truncate">Due Soon</p>
+            <p className="mt-1 text-xl sm:text-2xl font-extrabold text-[#6B5B00] tabular-nums">{stats.dueSoon}</p>
           </div>
-          <div className="rounded-xl p-2.5 bg-[#F5E01A]/30 text-[#6B5B00] border border-[#F5E01A]/50">
-            <Clock className="h-5 w-5" />
+          <div className="shrink-0 rounded-xl p-2 sm:p-2.5 bg-[#F5E01A]/30 text-[#6B5B00] border border-[#F5E01A]/50">
+            <Clock className="h-4 w-4 sm:h-5 sm:w-5" />
           </div>
         </div>
 
         {/* Rejected */}
-        <div className="card flex items-center justify-between border-[#2A2A28]/10 bg-white p-4.5 hover:shadow-md transition duration-200">
-          <div>
-            <p className="text-[11px] font-bold text-[#5A5A55] uppercase tracking-wider">Rejected</p>
-            <p className="mt-1.5 text-2xl font-extrabold text-[#2A2A28]">{stats.rejected}</p>
+        <div className="card col-span-2 sm:col-span-1 flex items-center justify-between gap-2 border-[#2A2A28]/10 bg-white p-3 sm:p-4 hover:shadow-md transition duration-200 min-w-0">
+          <div className="min-w-0">
+            <p className="text-[10px] sm:text-[11px] font-bold text-[#5A5A55] uppercase tracking-wider truncate">Rejected</p>
+            <p className="mt-1 text-xl sm:text-2xl font-extrabold text-[#2A2A28] tabular-nums">{stats.rejected}</p>
           </div>
-          <div className="rounded-xl p-2.5 bg-[#F5F1E6]/70 text-[#5A5A55] border border-[#2A2A28]/10">
-            <XCircle className="h-5 w-5" />
+          <div className="shrink-0 rounded-xl p-2 sm:p-2.5 bg-[#F5F1E6]/70 text-[#5A5A55] border border-[#2A2A28]/10">
+            <XCircle className="h-4 w-4 sm:h-5 sm:w-5" />
           </div>
         </div>
       </div>
 
-      {message && <div className="rounded-xl border border-green-200 bg-green-50 p-4 text-sm font-semibold text-green-700 shadow-sm">{message}</div>}
+      {message && <div className="rounded-xl border border-[#8BD35F]/50 bg-[#8BD35F]/20 p-3.5 sm:p-4 text-xs sm:text-sm font-semibold text-[#2F6B1E] shadow-sm">{message}</div>}
       {error && <ErrorBox message={error} />}
 
       {/* Split Control & Lending Policy configurations */}
-      <div className="grid gap-6 lg:grid-cols-[2.2fr_1fr]">
+      <div className="grid gap-4 sm:gap-6 lg:grid-cols-[2.2fr_1fr] min-w-0">
         {/* Filter Panel */}
-        <div className="card space-y-4 shadow-sm border border-[#2A2A28]/10">
+        <div className="card min-w-0 space-y-4 shadow-sm border border-[#2A2A28]/10">
           <h3 className="text-xs font-extrabold text-[#2A2A28] uppercase tracking-wider">Filter Requests</h3>
-          <div className="grid gap-3 sm:grid-cols-[1.5fr_1.1fr_1fr_auto]">
-            <div className="relative">
+          <div className="grid gap-3 grid-cols-1 sm:grid-cols-[1.5fr_1.1fr_1fr_auto]">
+            <div className="relative min-w-0">
               <Search className="absolute left-3 top-2.5 h-4 w-4 text-[#5A5A55]" />
               <input className="input pl-9" placeholder="Search student, email, book, department" value={filters.q} onChange={(e) => setFilters({ ...filters, q: e.target.value })} />
             </div>
             
-            <select className="input font-medium" value={filters.status} onChange={(e) => setFilters({ ...filters, status: e.target.value, overdue: false })}>
+            <select className="input font-medium min-w-0" value={filters.status} onChange={(e) => setFilters({ ...filters, status: e.target.value, overdue: false })}>
               <option value="all">All Statuses</option>
               <option value="pending">Pending Approval</option>
               <option value="approved">Approved / Active Loan</option>
@@ -233,31 +231,31 @@ const AdminIssues = () => {
               <option value="returned">Returned Successfully</option>
             </select>
 
-            <label className="flex items-center justify-center gap-2 rounded-lg border border-[#2A2A28]/10 bg-white px-3 py-2 text-sm select-none cursor-pointer hover:bg-[#F5F1E6]/70 transition">
-              <input type="checkbox" className="rounded text-[#0369A1] focus:ring-blue-100" checked={filters.overdue} onChange={(e) => setFilters({ ...filters, overdue: e.target.checked, status: e.target.checked ? "approved" : filters.status })} />
+            <label className="flex items-center justify-center gap-2 rounded-xl border border-[#2A2A28]/15 bg-white px-3 py-2 text-sm select-none cursor-pointer hover:bg-[#F5F1E6]/70 transition whitespace-nowrap">
+              <input type="checkbox" className="rounded text-[#0369A1] focus:ring-[#8BD35F]/40" checked={filters.overdue} onChange={(e) => setFilters({ ...filters, overdue: e.target.checked, status: e.target.checked ? "approved" : filters.status })} />
               <span className="font-bold text-[#2A2A28]">Overdue Only</span>
             </label>
 
-            <button className="btn-secondary font-bold text-xs" onClick={() => setFilters({ q: "", status: "all", overdue: false })}>Reset</button>
+            <button className="btn-secondary w-full sm:w-auto font-bold text-xs" onClick={() => setFilters({ q: "", status: "all", overdue: false })}>Reset</button>
           </div>
         </div>
 
         {/* Global Policy Config */}
-        <div className="card space-y-4 shadow-sm border border-[#2A2A28]/10 bg-white">
+        <div className="card min-w-0 space-y-4 shadow-sm border border-[#2A2A28]/10 bg-white">
           <h3 className="text-xs font-extrabold text-[#2A2A28] uppercase tracking-wider">Lending Duration Policies</h3>
           <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-[10px] font-bold text-[#5A5A55] uppercase tracking-wider">Default Issue</label>
+            <div className="min-w-0">
+              <label className="block text-[10px] font-bold text-[#5A5A55] uppercase tracking-wider truncate">Default Issue</label>
               <div className="relative mt-1 flex items-center">
-                <input className="input pr-12 font-bold text-[#2A2A28]" min="1" type="number" value={loanDays} onChange={(e) => setLoanDays(e.target.value)} />
-                <span className="absolute right-3 text-[11px] font-bold text-[#5A5A55]">days</span>
+                <input className="input pr-11 font-bold text-[#2A2A28]" min="1" type="number" value={loanDays} onChange={(e) => setLoanDays(e.target.value)} />
+                <span className="absolute right-2.5 text-[11px] font-bold text-[#5A5A55]">days</span>
               </div>
             </div>
-            <div>
-              <label className="block text-[10px] font-bold text-[#5A5A55] uppercase tracking-wider">Default Extension</label>
+            <div className="min-w-0">
+              <label className="block text-[10px] font-bold text-[#5A5A55] uppercase tracking-wider truncate">Extension</label>
               <div className="relative mt-1 flex items-center">
-                <input className="input pr-12 font-bold text-[#2A2A28]" min="1" type="number" value={extendDays} onChange={(e) => setExtendDays(e.target.value)} />
-                <span className="absolute right-3 text-[11px] font-bold text-[#5A5A55]">days</span>
+                <input className="input pr-11 font-bold text-[#2A2A28]" min="1" type="number" value={extendDays} onChange={(e) => setExtendDays(e.target.value)} />
+                <span className="absolute right-2.5 text-[11px] font-bold text-[#5A5A55]">days</span>
               </div>
             </div>
           </div>
@@ -266,8 +264,12 @@ const AdminIssues = () => {
 
       {/* Main Issue Request Table Grid */}
       {issues.length ? (
-        <div className="overflow-x-auto rounded-2xl border border-[#2A2A28]/10 bg-white shadow-[0_6px_18px_rgba(42,42,40,0.05)]">
-          <table className="w-full min-w-[1120px] text-left text-sm border-collapse">
+        <div className="min-w-0 rounded-2xl border border-[#2A2A28]/10 bg-white shadow-[0_6px_18px_rgba(42,42,40,0.05)] overflow-hidden">
+          <p className="border-b border-[#2A2A28]/10 bg-[#F5F1E6]/50 px-4 py-1.5 text-[11px] font-semibold text-[#5A5A55] md:hidden">
+            Swipe table horizontally to see all columns &amp; actions →
+          </p>
+          <div className="w-full overflow-x-auto">
+          <table className="w-full min-w-[1060px] text-left text-sm border-collapse">
             <thead className="border-b border-[#2A2A28]/10 bg-[#F5F1E6]/70 text-[11px] font-bold uppercase tracking-wider text-[#5A5A55]">
               <tr>
                 <th className="px-4 py-3.5 whitespace-nowrap">Student / Account</th>
@@ -395,13 +397,13 @@ const AdminIssues = () => {
                             </button>
                             <button
                               onClick={() => reject(issue)}
-                              className="inline-flex items-center gap-1 rounded-lg border border-[#FF7A5C]/30 bg-[#FF7A5C]/15 px-3 py-1.5 text-xs font-bold text-[#B42318] hover:bg-[#FF7A5C]/15 transition"
+                              className="inline-flex items-center gap-1 rounded-lg border border-[#FF7A5C]/30 bg-[#FF7A5C]/15 px-3 py-1.5 text-xs font-bold text-[#B42318] hover:bg-[#FF7A5C]/25 transition"
                             >
                               <XCircle className="h-3.5 w-3.5" /> Reject
                             </button>
                             <button
                               onClick={() => cancel(issue)}
-                              className="inline-flex items-center gap-1 rounded-lg border border-[#2A2A28]/10 bg-[#F5F1E6]/70 px-3 py-1.5 text-xs font-bold text-[#5A5A55] hover:bg-[#F5F1E6]/70 transition"
+                              className="inline-flex items-center gap-1 rounded-lg border border-[#2A2A28]/10 bg-[#F5F1E6]/70 px-3 py-1.5 text-xs font-bold text-[#5A5A55] hover:bg-[#F5F1E6] transition"
                             >
                               <Undo2 className="h-3.5 w-3.5" /> Cancel
                             </button>
@@ -413,14 +415,14 @@ const AdminIssues = () => {
                             {issue.status === "approved" && (
                               <button
                                 onClick={() => extend(issue)}
-                                className="inline-flex items-center gap-1 rounded-lg border border-[#E8C4FF]/50 bg-[#E8C4FF]/30 px-3 py-1.5 text-xs font-bold text-[#6B21A8] hover:bg-[#E8C4FF]/30 transition"
+                                className="inline-flex items-center gap-1 rounded-lg border border-[#E8C4FF]/50 bg-[#E8C4FF]/30 px-3 py-1.5 text-xs font-bold text-[#6B21A8] hover:bg-[#E8C4FF]/50 transition"
                               >
                                 Extend {extendDays}d
                               </button>
                             )}
                             <button
                               onClick={() => markReturned(issue)}
-                              className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 transition"
+                              className="inline-flex items-center gap-1 rounded-lg bg-[#2F6B1E] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#245316] transition"
                             >
                               Mark Returned
                             </button>
@@ -444,7 +446,8 @@ const AdminIssues = () => {
               ))}
             </tbody>
           </table>
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#2A2A28]/10 bg-[#F5F1E6]/60 px-4 py-3 text-xs font-semibold text-[#5A5A55]">
+          </div>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 border-t border-[#2A2A28]/10 bg-[#F5F1E6]/60 px-4 py-3 text-xs font-semibold text-[#5A5A55]">
             <span>
               Showing {(Math.min(page, Math.max(1, Math.ceil(issues.length / pageSize))) - 1) * pageSize + 1}–{Math.min(Math.min(page, Math.max(1, Math.ceil(issues.length / pageSize))) * pageSize, issues.length)} of {issues.length} requests
             </span>

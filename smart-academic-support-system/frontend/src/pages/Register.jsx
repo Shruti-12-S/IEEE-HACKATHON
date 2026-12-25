@@ -63,7 +63,7 @@ const Register = () => {
         <div className="mx-auto flex max-w-[1100px] items-center justify-between rounded-full border-2 border-[#2A2A28] bg-white/95 px-3 sm:px-6 py-2 sm:py-2.5 shadow-[0_8px_24px_rgba(42,42,40,0.08)] backdrop-blur-md">
           <Link to="/" className="group flex items-center gap-2 sm:gap-3">
             <div className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl bg-[#F5E01A] border-2 border-[#2A2A28] shadow-[2px_2px_0px_#2A2A28] transition-transform duration-200 group-hover:-rotate-6">
-              <BookOpen className="h-4.5 w-4.5 sm:h-5 sm:w-5 text-[#2A2A28]" strokeWidth={2.5} />
+              <BookOpen className="h-4 w-4 sm:h-5 sm:w-5 text-[#2A2A28]" strokeWidth={2.5} />
             </div>
             <span
               className="text-[17px] sm:text-[22px] font-extrabold tracking-tight leading-none text-[#2A2A28]"

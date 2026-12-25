@@ -67,21 +67,21 @@ const AdminStudents = () => {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="text-2xl font-bold text-[#2A2A28]">Student Directory</h2>
-          <p className="text-sm text-[#5A5A55]">
+        <div className="min-w-0">
+          <h2 className="text-xl sm:text-2xl font-bold text-[#2A2A28]">Student Directory</h2>
+          <p className="text-xs sm:text-sm text-[#5A5A55]">
             View registered students, loan activity, overdue risks, pending fines, and manage account access.
           </p>
         </div>
         <button
-          className="inline-flex items-center gap-2 rounded-xl border border-[#2A2A28]/15 bg-white px-4 py-2 text-sm font-semibold text-[#2A2A28] shadow-sm transition hover:bg-[#F5E01A]/35"
+          className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-[#2A2A28]/15 bg-white px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#2A2A28] shadow-sm transition hover:bg-[#F5E01A]/35"
           onClick={load}
         >
           <RefreshCw className="h-4 w-4" /> Refresh
         </button>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StatCard label="Total Students" value={students.length} icon={Users} tone="blue" />
         <StatCard label="Active Accounts" value={activeCount} icon={UserCheck} tone="teal" />
         <StatCard label="With Overdue Books" value={overdueStudents} icon={AlertTriangle} tone="rose" />
@@ -125,7 +125,7 @@ const AdminStudents = () => {
       </section>
 
       {students.length ? (
-        <div className="overflow-x-auto rounded-2xl border border-[#2A2A28]/10 bg-white shadow-[0_6px_18px_rgba(42,42,40,0.05)]">
+        <div className="min-w-0 w-full overflow-x-auto rounded-2xl border border-[#2A2A28]/10 bg-white shadow-[0_6px_18px_rgba(42,42,40,0.05)]">
           <table className="w-full min-w-[920px] text-left text-sm border-collapse">
             <thead className="border-b border-[#2A2A28]/10 bg-[#F5F1E6]/70 text-[11px] font-bold uppercase tracking-wider text-[#5A5A55]">
               <tr>

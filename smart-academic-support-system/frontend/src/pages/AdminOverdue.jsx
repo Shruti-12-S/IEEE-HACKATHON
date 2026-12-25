@@ -92,12 +92,12 @@ const AdminOverdue = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-extrabold text-[#2A2A28] tracking-tight">Overdue Book Tracker</h2>
-          <p className="text-sm text-[#5A5A55] mt-1">Monitor expired loans, calculate outstanding penalties, and process quick returns.</p>
+      <div className="flex flex-wrap items-start justify-between gap-3 sm:gap-4">
+        <div className="min-w-0">
+          <h2 className="text-xl sm:text-2xl font-extrabold text-[#2A2A28] tracking-tight">Overdue Book Tracker</h2>
+          <p className="text-xs sm:text-sm text-[#5A5A55] mt-1">Monitor expired loans, calculate outstanding penalties, and process quick returns.</p>
         </div>
-        <button className="btn-secondary py-2 px-3.5 shadow-sm text-xs font-bold" onClick={load}>
+        <button className="btn-secondary shrink-0 py-2 px-3.5 shadow-sm text-xs font-bold" onClick={load}>
           <RefreshCw className="h-4 w-4 text-[#5A5A55]" /> Refresh List
         </button>
       </div>
@@ -110,7 +110,7 @@ const AdminOverdue = () => {
       {error && <ErrorBox message={error} />}
 
       {issues.length ? (
-        <div className="overflow-x-auto rounded-2xl border border-[#2A2A28]/10 bg-white shadow-[0_6px_18px_rgba(42,42,40,0.05)]">
+        <div className="min-w-0 w-full overflow-x-auto rounded-2xl border border-[#2A2A28]/10 bg-white shadow-[0_6px_18px_rgba(42,42,40,0.05)]">
           <table className="w-full min-w-[940px] text-left text-sm border-collapse">
             <thead className="border-b border-[#2A2A28]/10 bg-[#F5F1E6]/70 text-[11px] font-bold uppercase tracking-wider text-[#5A5A55]">
               <tr>

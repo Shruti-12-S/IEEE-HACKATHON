@@ -32,25 +32,25 @@ const Notifications = () => {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-2xl font-bold">Notifications</h2>
-          <p className="text-sm text-[#5A5A55]">Due date reminders, approval updates, reservation alerts, and fines.</p>
+          <h2 className="text-xl sm:text-2xl font-bold text-[#2A2A28]">Notifications</h2>
+          <p className="text-xs sm:text-sm text-[#5A5A55]">Due date reminders, approval updates, reservation alerts, and fines.</p>
         </div>
-        <button className="btn-secondary" onClick={markAll} disabled={!notifications.some((item) => !item.read)}><CheckCheck className="h-4 w-4" /> Mark all read</button>
+        <button className="btn-secondary w-full sm:w-auto text-xs sm:text-sm" onClick={markAll} disabled={!notifications.some((item) => !item.read)}><CheckCheck className="h-4 w-4" /> Mark all read</button>
       </div>
       {error && <ErrorBox message={error} />}
       {notifications.length ? (
         <div className="space-y-3">
           {notifications.map((notification) => (
-            <div className={`rounded-2xl border p-4 transition ${notification.read ? "border-[#2A2A28]/10 bg-white" : "border-[#E5C800]/50 bg-[#F5E01A]/20"}`} key={notification._id}>
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <p className="font-semibold">{notification.title}</p>
-                  <p className="mt-1 text-sm text-[#5A5A55]">{notification.message}</p>
-                  <p className="mt-2 text-xs text-[#5A5A55]">{fmtDate(notification.createdAt)} - {notification.type}</p>
+            <div className={`rounded-2xl border p-3.5 sm:p-4 transition ${notification.read ? "border-[#2A2A28]/10 bg-white" : "border-[#E5C800]/50 bg-[#F5E01A]/20"}`} key={notification._id}>
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-[#2A2A28] break-words">{notification.title}</p>
+                  <p className="mt-1 text-xs sm:text-sm text-[#5A5A55] break-words">{notification.message}</p>
+                  <p className="mt-2 text-[11px] sm:text-xs text-[#5A5A55]">{fmtDate(notification.createdAt)} - {notification.type}</p>
                 </div>
-                <div className="flex gap-2">
-                  {!notification.read && <button className="btn-secondary" onClick={() => markRead(notification._id)}>Read</button>}
-                  <button className="btn-secondary text-[#B42318]" onClick={() => remove(notification._id)}><Trash2 className="h-4 w-4" /></button>
+                <div className="flex shrink-0 gap-2 self-end sm:self-start">
+                  {!notification.read && <button className="btn-secondary px-3 py-1.5 text-xs" onClick={() => markRead(notification._id)}>Read</button>}
+                  <button aria-label="Delete notification" className="btn-secondary px-2.5 py-1.5 text-[#B42318]" onClick={() => remove(notification._id)}><Trash2 className="h-4 w-4" /></button>
                 </div>
               </div>
             </div>

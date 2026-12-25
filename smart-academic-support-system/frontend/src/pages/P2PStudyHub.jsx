@@ -227,33 +227,33 @@ const P2PStudyHub = () => {
   return (
     <div className="space-y-6">
       {/* Premium Dashboard Welcome Header */}
-      <div className="rounded-2xl bg-[#2A2A28] p-6 text-[#F5F1E6] shadow-[0_10px_28px_rgba(42,42,40,0.12)] relative overflow-hidden" style={{ backgroundColor: "#2A2A28", backgroundImage: "radial-gradient(circle at 92% 18%, rgba(139, 211, 95, 0.24) 0%, transparent 42%), radial-gradient(circle at 75% 110%, rgba(245, 224, 26, 0.16) 0%, transparent 38%)" }}>
+      <div className="rounded-2xl bg-[#2A2A28] p-5 sm:p-6 text-[#F5F1E6] shadow-[0_10px_28px_rgba(42,42,40,0.12)] relative overflow-hidden" style={{ backgroundColor: "#2A2A28", backgroundImage: "radial-gradient(circle at 92% 18%, rgba(139, 211, 95, 0.24) 0%, transparent 42%), radial-gradient(circle at 75% 110%, rgba(245, 224, 26, 0.16) 0%, transparent 38%)" }}>
         <div className="absolute top-[-20%] right-[-10%] h-48 w-48 rounded-full bg-white/5 blur-3xl pointer-events-none" />
         <div className="absolute bottom-[-20%] left-[-5%] h-36 w-36 rounded-full bg-white/5 blur-2xl pointer-events-none" />
 
         <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-2">
-            <span className="inline-flex rounded-full bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider backdrop-blur-sm">
+            <span className="inline-flex rounded-full bg-[#F5E01A] px-3 py-1 text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#2A2A28]">
               Co-Learning Space
             </span>
-            <h2 className="text-2xl font-extrabold sm:text-3xl">P2P Study Hub & Resource Wall</h2>
-            <p className="max-w-xl text-sm text-blue-100 leading-relaxed">
+            <h2 className="text-xl font-extrabold sm:text-3xl text-white">P2P Study Hub & Resource Wall</h2>
+            <p className="max-w-xl text-xs sm:text-sm text-[#F5F1E6]/80 leading-relaxed">
               Connect with classmates pursuing matching milestones, collaborate on circles message boards, and share crowdsourced learning material.
             </p>
           </div>
 
-          <div className="flex shrink-0 rounded-xl bg-black/15 p-1 border border-white/10 self-start md:self-auto backdrop-blur-md">
+          <div className="flex w-full md:w-auto shrink-0 rounded-xl bg-black/20 p-1 border border-white/10 backdrop-blur-md">
             <button
               onClick={() => setActiveTab("circles")}
-              className={`rounded-lg px-4 py-2 text-xs font-bold transition duration-200 ${activeTab === "circles" ? "bg-white text-[#0369A1] shadow" : "text-blue-100 hover:text-white"}`}
+              className={`flex-1 md:flex-initial rounded-lg px-3 sm:px-4 py-2 text-xs font-bold transition duration-200 whitespace-nowrap ${activeTab === "circles" ? "bg-[#F5E01A] text-[#2A2A28] shadow" : "text-[#F5F1E6]/80 hover:text-white"}`}
             >
-              Study Circles & Peers
+              Study Circles
             </button>
             <button
               onClick={() => setActiveTab("resources")}
-              className={`rounded-lg px-4 py-2 text-xs font-bold transition duration-200 ${activeTab === "resources" ? "bg-white text-[#0369A1] shadow" : "text-blue-100 hover:text-white"}`}
+              className={`flex-1 md:flex-initial rounded-lg px-3 sm:px-4 py-2 text-xs font-bold transition duration-200 whitespace-nowrap ${activeTab === "resources" ? "bg-[#F5E01A] text-[#2A2A28] shadow" : "text-[#F5F1E6]/80 hover:text-white"}`}
             >
-              Community Resources
+              Resources & Notes
             </button>
           </div>
         </div>
@@ -278,7 +278,7 @@ const P2PStudyHub = () => {
                 <div className="space-y-2.5 max-h-[240px] overflow-y-auto pr-1">
                   {peers.map((peer, idx) => (
                     <div key={idx} className="group flex items-center gap-3 p-2.5 rounded-xl border border-[#2A2A28]/10 bg-[#F5F1E6]/70 hover:border-[#6EC1FF]/35 hover:bg-[#6EC1FF]/20 hover:shadow-sm transition duration-200">
-                      <div className={`h-8.5 w-8.5 rounded-full flex items-center justify-center font-bold text-xs shrink-0 select-none ${getAvatarColor(peer.student?.name)}`}>
+                      <div className={`h-9 w-9 rounded-full flex items-center justify-center font-bold text-xs shrink-0 select-none ${getAvatarColor(peer.student?.name)}`}>
                         {getInitials(peer.student?.name)}
                       </div>
 
@@ -413,7 +413,7 @@ const P2PStudyHub = () => {
             {selectedCircle ? (
               <>
                 {/* Active Circle Header */}
-                <div className="border-b border-[#2A2A28]/10 p-4.5 flex items-center justify-between bg-[#F5F1E6]/70 rounded-t-2xl">
+                <div className="border-b border-[#2A2A28]/10 p-4 flex items-center justify-between bg-[#F5F1E6]/70 rounded-t-2xl">
                   <div>
                     <h3 className="font-extrabold text-[#2A2A28] text-sm flex items-center gap-2">
                       <span className="h-2 w-2 rounded-full bg-emerald-500 animate-ping shrink-0" />
@@ -428,14 +428,14 @@ const P2PStudyHub = () => {
                       {selectedCircle.members.slice(0, 4).map((member, i) => (
                         <div
                           key={i}
-                          className={`inline-block h-6.5 w-6.5 rounded-full text-[9px] font-bold flex items-center justify-center border-2 border-white select-none shrink-0 ${getAvatarColor(member.name)}`}
+                          className={`inline-block h-7 w-7 rounded-full text-[9px] font-bold flex items-center justify-center border-2 border-white select-none shrink-0 ${getAvatarColor(member.name)}`}
                           title={`${member.name} (${member.email})`}
                         >
                           {getInitials(member.name)}
                         </div>
                       ))}
                       {selectedCircle.members.length > 4 && (
-                        <span className="flex items-center justify-center h-6.5 w-6.5 rounded-full bg-[#F5F1E6]/70 border-2 border-white text-[9px] font-bold text-[#5A5A55] shrink-0">
+                        <span className="flex items-center justify-center h-7 w-7 rounded-full bg-[#F5F1E6]/70 border-2 border-white text-[9px] font-bold text-[#5A5A55] shrink-0">
                           +{selectedCircle.members.length - 4}
                         </span>
                       )}
@@ -652,7 +652,7 @@ const P2PStudyHub = () => {
           <div className="card space-y-4 shadow-soft border border-[#2A2A28]/10 bg-white">
             <div className="flex items-center justify-between border-b border-[#2A2A28]/10 pb-3">
               <h3 className="text-xs font-extrabold text-[#2A2A28] uppercase tracking-wider flex items-center gap-1.5">
-                <Star className="h-4.5 w-4.5 text-amber-500 fill-amber-500" /> Crowdsourced Resources List
+                <Star className="h-4 w-4 text-amber-500 fill-amber-500" /> Crowdsourced Resources List
               </h3>
               <select
                 className="rounded-lg bg-[#6EC1FF]/20 px-2.5 py-1 text-xs font-bold text-[#0369A1] border border-[#6EC1FF]/35 focus:outline-none focus:ring-1 focus:ring-blue-300 cursor-pointer"

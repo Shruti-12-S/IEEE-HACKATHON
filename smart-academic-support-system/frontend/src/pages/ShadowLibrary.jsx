@@ -157,24 +157,25 @@ const ShadowLibrary = () => {
   return (
     <div className="space-y-6">
       {/* Top Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-extrabold text-[#2A2A28] tracking-tight">Shadow Library</h2>
-          <p className="text-sm text-[#5A5A55] mt-1">Peer-to-Peer book lending network. Share your books and borrow course reference materials directly from peers.</p>
-        </div>
-        <div className="flex flex-wrap gap-2.5 items-center">
-          <button className="btn-secondary py-2 px-3.5 shadow-sm text-xs font-bold" onClick={loadData}>
-            <RefreshCw className="h-4 w-4 text-[#5A5A55]" /> Refresh Data
+      <div className="flex flex-col gap-3 sm:gap-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h2 className="text-xl sm:text-2xl font-extrabold text-[#2A2A28] tracking-tight">Shadow Library</h2>
+            <p className="text-xs sm:text-sm text-[#5A5A55] mt-1">Peer-to-Peer book lending network. Share your books and borrow course reference materials directly from peers.</p>
+          </div>
+          <button className="btn-secondary shrink-0 py-2 px-3.5 shadow-sm text-xs font-bold" onClick={loadData}>
+            <RefreshCw className="h-4 w-4 text-[#5A5A55]" /> Refresh
           </button>
-          
-          <div className="flex rounded-xl bg-slate-200/60 p-1 border border-[#2A2A28]/10">
+        </div>
+        <div className="w-full overflow-x-auto pb-1">
+          <div className="inline-flex min-w-full sm:min-w-0 rounded-xl bg-[#F5F1E6] p-1 border border-[#2A2A28]/10 whitespace-nowrap">
             {["marketplace", "bookshelf", "incoming", "outgoing"].map((tab) => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
-                className={`rounded-lg px-3.5 py-2 text-xs font-bold capitalize transition duration-150 ${activeTab === tab ? "bg-white text-[#0369A1] shadow-sm" : "text-[#5A5A55] hover:text-[#2A2A28]"}`}
+                className={`rounded-lg px-3 sm:px-3.5 py-2 text-xs font-bold capitalize transition duration-150 ${activeTab === tab ? "bg-white text-[#0369A1] shadow-sm" : "text-[#5A5A55] hover:text-[#2A2A28]"}`}
               >
-                {tab === "bookshelf" ? "My Bookshelf" : tab === "incoming" ? `Incoming Requests (${incomingRequests.filter(r => r.status === 'pending').length})` : tab === "outgoing" ? "Outgoing Loans" : "Marketplace"}
+                {tab === "bookshelf" ? "My Bookshelf" : tab === "incoming" ? `Incoming (${incomingRequests.filter(r => r.status === 'pending').length})` : tab === "outgoing" ? "Outgoing" : "Marketplace"}
               </button>
             ))}
           </div>
@@ -182,7 +183,7 @@ const ShadowLibrary = () => {
       </div>
 
       {message && (
-        <div className="rounded-xl border border-green-200 bg-green-50 p-4 text-sm font-semibold text-green-700 shadow-sm">
+        <div className="rounded-xl border border-[#8BD35F]/50 bg-[#8BD35F]/20 p-3.5 sm:p-4 text-xs sm:text-sm font-semibold text-[#2F6B1E] shadow-sm">
           {message}
         </div>
       )}
@@ -190,13 +191,13 @@ const ShadowLibrary = () => {
 
       {/* Tabs Content */}
       {activeTab === "marketplace" && (
-        <div className="space-y-5">
+        <div className="space-y-4 sm:space-y-5">
           {/* Search bar */}
           <div className="card max-w-xl relative p-0 border border-[#2A2A28]/10 shadow-sm">
-            <Search className="absolute left-3 top-3.5 h-4.5 w-4.5 text-[#5A5A55]" />
+            <Search className="absolute left-3 top-3.5 h-4 w-4 text-[#5A5A55]" />
             <input
-              className="w-full bg-transparent pl-10 pr-4 py-3 text-sm outline-none placeholder:text-[#5A5A55] font-medium"
-              placeholder="Search marketplace books by title, author, category, or owner name..."
+              className="w-full bg-transparent pl-9 pr-4 py-3 text-xs sm:text-sm outline-none placeholder:text-[#5A5A55] font-medium"
+              placeholder="Search books by title, author, category, or owner..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
@@ -204,9 +205,9 @@ const ShadowLibrary = () => {
 
           {/* Grid list of books */}
           {filteredBooks.length ? (
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="grid gap-4 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {filteredBooks.map((book) => (
-                <div key={book._id} className="card bg-white border border-[#2A2A28]/10 rounded-2xl p-5 hover:shadow-lg transition duration-200 flex flex-col justify-between h-[250px]">
+                <div key={book._id} className="card bg-white border border-[#2A2A28]/10 rounded-2xl p-4 sm:p-5 hover:shadow-lg transition duration-200 flex flex-col justify-between min-h-[230px]">
                   <div>
                     <div className="flex justify-between items-start gap-2">
                       <span className={`inline-flex rounded-full border px-2 py-0.5 text-[10px] font-extrabold capitalize ${statusTone[book.status] || "bg-[#F5F1E6]/70 text-[#5A5A55]"}`}>
@@ -368,7 +369,7 @@ const ShadowLibrary = () => {
       {activeTab === "incoming" && (
         <div className="card space-y-4 shadow-soft border border-[#2A2A28]/10 bg-white">
           <h3 className="text-xs font-extrabold text-[#2A2A28] uppercase tracking-wider flex items-center gap-1.5">
-            <Inbox className="h-4.5 w-4.5 text-[#0369A1]" /> Incoming Borrow Requests
+            <Inbox className="h-4 w-4 text-[#0369A1]" /> Incoming Borrow Requests
           </h3>
           {incomingRequests.length ? (
             <div className="overflow-x-auto rounded-2xl border border-[#2A2A28]/10 bg-white shadow-[0_6px_18px_rgba(42,42,40,0.05)]">
@@ -461,7 +462,7 @@ const ShadowLibrary = () => {
       {activeTab === "outgoing" && (
         <div className="card space-y-4 shadow-soft border border-[#2A2A28]/10 bg-white">
           <h3 className="text-xs font-extrabold text-[#2A2A28] uppercase tracking-wider flex items-center gap-1.5">
-            <BookMarked className="h-4.5 w-4.5 text-[#0369A1]" /> Outgoing Borrow Logs
+            <BookMarked className="h-4 w-4 text-[#0369A1]" /> Outgoing Borrow Logs
           </h3>
           {outgoingRequests.length ? (
             <div className="overflow-x-auto rounded-2xl border border-[#2A2A28]/10 bg-white shadow-[0_6px_18px_rgba(42,42,40,0.05)]">

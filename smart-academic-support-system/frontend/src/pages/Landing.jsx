@@ -342,8 +342,8 @@ const Landing = () => {
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
             className="group flex shrink-0 items-center gap-2 sm:gap-3 rounded-full py-1 transition-transform duration-200 hover:scale-[1.03]"
           >
-            <div className="flex h-9 w-9 sm:h-11 sm:w-11 items-center justify-center rounded-xl sm:rounded-2xl bg-[#F5E01A] text-[#2A2A28] border-2 border-[#2A2A28] shadow-[2px_2px_0px_#2A2A28] transition-transform duration-200 group-hover:-rotate-6">
-              <BookOpen className="h-4.5 w-4.5 sm:h-5.5 sm:w-5.5" strokeWidth={2.5} />
+            <div className="flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl sm:rounded-2xl bg-[#F5E01A] text-[#2A2A28] border-2 border-[#2A2A28] shadow-[2px_2px_0px_#2A2A28] transition-transform duration-200 group-hover:-rotate-6">
+              <BookOpen className="h-4 w-4 sm:h-5 sm:w-5" strokeWidth={2.5} />
             </div>
             <span className="font-hand text-[17px] sm:text-[26px] font-extrabold tracking-tight leading-none text-[#2A2A28]">
               Campus

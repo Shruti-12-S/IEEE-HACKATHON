@@ -468,18 +468,22 @@ const DashboardLayout = () => {
         </div>
       </aside>
       <main className="flex-1 min-w-0">
-        <header className="sticky top-0 z-10 flex items-center justify-between border-b border-[#2A2A28]/10 bg-[#F5F1E6]/90 px-4 py-3 backdrop-blur lg:px-8">
-          <button
-            className="inline-flex items-center justify-center rounded-xl border border-[#2A2A28]/15 bg-white p-2 text-[#2A2A28] lg:hidden"
-            onClick={() => setOpen(!open)}
-          >
-            <Menu className="h-4 w-4" />
-          </button>
-          <div>
-            <p className="text-xs font-medium text-[#5A5A55]">Welcome back</p>
-            <h1 className="text-xl font-bold text-[#2A2A28]">{user?.name}</h1>
+        <header className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-[#2A2A28]/10 bg-[#F5F1E6]/90 px-3.5 py-2.5 backdrop-blur sm:px-4 sm:py-3 lg:px-8">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+            <button
+              type="button"
+              aria-label="Open menu"
+              className="inline-flex shrink-0 items-center justify-center rounded-xl border border-[#2A2A28]/15 bg-white p-2 text-[#2A2A28] lg:hidden"
+              onClick={() => setOpen(!open)}
+            >
+              <Menu className="h-4 w-4" />
+            </button>
+            <div className="min-w-0">
+              <p className="text-[11px] font-medium text-[#5A5A55] sm:text-xs">Welcome back</p>
+              <h1 className="truncate text-base font-bold text-[#2A2A28] sm:text-xl">{user?.name}</h1>
+            </div>
           </div>
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             <div className="hidden md:flex items-center gap-2.5 rounded-xl border border-[#2A2A28]/10 bg-white px-3.5 py-1.5 text-xs font-semibold text-[#2A2A28] shadow-sm">
               <span className="inline-flex items-center gap-1.5 text-[#5A5A55]">
                 <CalendarDays className="h-3.5 w-3.5 text-[#0369A1]" />
@@ -496,8 +500,9 @@ const DashboardLayout = () => {
                 to="/notifications"
                 className="relative rounded-full border border-[#2A2A28]/10 bg-white p-2 text-[#5A5A55] transition hover:bg-[#F5E01A]/35 hover:text-[#2A2A28]"
                 title="Notifications"
+                aria-label="Notifications"
               >
-                <Bell className="h-4.5 w-4.5" />
+                <Bell className="h-4 w-4" />
                 {unread > 0 && (
                   <span className="absolute -right-1 -top-1 rounded-full bg-[#FF7A5C] px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">
                     {unread}
@@ -509,8 +514,9 @@ const DashboardLayout = () => {
                 to="/admin/issues"
                 className="relative rounded-full border border-[#2A2A28]/10 bg-white p-2 text-[#5A5A55] transition hover:bg-[#F5E01A]/35 hover:text-[#2A2A28]"
                 title="Pending & overdue alerts"
+                aria-label="Pending and overdue alerts"
               >
-                <Bell className="h-4.5 w-4.5" />
+                <Bell className="h-4 w-4" />
                 {adminAlerts > 0 && (
                   <span className="absolute -right-1 -top-1 rounded-full bg-[#FF7A5C] px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">
                     {adminAlerts}
@@ -519,14 +525,16 @@ const DashboardLayout = () => {
               </Link>
             )}
             <button
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#2A2A28]/15 bg-white px-4 py-2 text-sm font-semibold text-[#2A2A28] transition hover:bg-[#F5E01A]/35"
+              aria-label="Logout"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#2A2A28]/15 bg-white px-2.5 py-2 text-sm font-semibold text-[#2A2A28] transition hover:bg-[#F5E01A]/35 sm:px-4"
               onClick={doLogout}
             >
-              <LogOut className="h-4 w-4" /> Logout
+              <LogOut className="h-4 w-4" />
+              <span className="hidden sm:inline">Logout</span>
             </button>
           </div>
         </header>
-        <div className="p-4 lg:p-8">
+        <div className={`p-3.5 sm:p-4 lg:p-8 ${user?.role === "student" ? "pb-24 sm:pb-8" : ""}`}>
           <Outlet />
         </div>
       </main>
@@ -535,7 +543,7 @@ const DashboardLayout = () => {
       {user?.role === "student" && (
         <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 flex flex-col items-end">
           {chatOpen && (
-            <div className="mb-3 flex h-[520px] w-[420px] max-w-[calc(100vw-2rem)] max-h-[calc(100vh-7rem)] flex-col rounded-2xl border border-[#2A2A28]/15 bg-white shadow-2xl transition-all duration-300">
+            <div className="mb-3 flex h-[min(520px,calc(100dvh-7.5rem))] w-[calc(100vw-2rem)] sm:w-[420px] flex-col rounded-2xl border border-[#2A2A28]/15 bg-white shadow-2xl transition-all duration-300">
               {/* Header */}
               <div className="flex items-center justify-between rounded-t-2xl bg-[#2A2A28] px-4 py-3 text-white">
                 <div className="flex items-center gap-2.5">
@@ -549,8 +557,8 @@ const DashboardLayout = () => {
                     </p>
                   </div>
                 </div>
-                <button className="rounded-lg p-1 text-[#F5F1E6]/70 hover:bg-white/10 hover:text-white" onClick={() => setChatOpen(false)}>
-                  <X className="h-4.5 w-4.5" />
+                <button aria-label="Close chat" className="rounded-lg p-1 text-[#F5F1E6]/70 hover:bg-white/10 hover:text-white" onClick={() => setChatOpen(false)}>
+                  <X className="h-4 w-4" />
                 </button>
               </div>
 
@@ -695,11 +703,11 @@ const DashboardLayout = () => {
               aria-label="Toggle AI Study Assistant"
             >
               {chatOpen ? (
-                <span className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#2A2A28] bg-[#2A2A28] text-white shadow-xl">
-                  <X className="h-6 w-6" />
+                <span className="flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-full border-2 border-[#2A2A28] bg-[#2A2A28] text-white shadow-xl">
+                  <X className="h-5 w-5 sm:h-6 sm:w-6" />
                 </span>
               ) : (
-                <StudyBotMascot className="h-20 w-20 sm:h-24 sm:w-24 drop-shadow-md" mood={botMood} />
+                <StudyBotMascot className="h-16 w-16 sm:h-24 sm:w-24 drop-shadow-md" mood={botMood} />
               )}
             </button>
           </div>

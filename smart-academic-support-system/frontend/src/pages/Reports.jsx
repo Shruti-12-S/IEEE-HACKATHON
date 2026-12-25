@@ -21,25 +21,25 @@ const formatMonthLabel = (ym = "") => {
 };
 
 const ChartCard = ({ title, children }) => (
-  <section className="card h-80">
+  <section className="card h-72 sm:h-80 min-w-0 overflow-hidden">
     <h3 className="mb-3 font-bold text-[#2A2A28] text-sm">{title}</h3>
     {children}
   </section>
 );
 
 const DataTable = ({ title, rows, columns, empty }) => (
-  <section className="card">
-    <h3 className="font-bold text-[#2A2A28]">{title}</h3>
+  <section className="card min-w-0 overflow-hidden">
+    <h3 className="font-bold text-[#2A2A28] text-sm sm:text-base">{title}</h3>
     {rows?.length ? (
-      <div className="mt-4 overflow-x-auto rounded-2xl border border-[#2A2A28]/10 bg-white">
-        <table className="w-full min-w-[640px] text-left text-sm border-collapse">
-          <thead className="border-b border-[#2A2A28]/10 bg-[#F5F1E6]/70 text-[11px] font-bold uppercase tracking-wider text-[#5A5A55]">
-            <tr>{columns.map((column) => <th className="px-4 py-3.5 whitespace-nowrap" key={column.key}>{column.label}</th>)}</tr>
+      <div className="mt-3 sm:mt-4 w-full overflow-x-auto rounded-2xl border border-[#2A2A28]/10 bg-white">
+        <table className="w-full min-w-[540px] text-left text-xs sm:text-sm border-collapse">
+          <thead className="border-b border-[#2A2A28]/10 bg-[#F5F1E6]/70 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#5A5A55]">
+            <tr>{columns.map((column) => <th className="px-3.5 sm:px-4 py-3 whitespace-nowrap" key={column.key}>{column.label}</th>)}</tr>
           </thead>
           <tbody className="divide-y divide-[#2A2A28]/5">
             {rows.map((row, index) => (
               <tr className="align-middle transition hover:bg-[#F5F1E6]/40" key={row._id || row.label || index}>
-                {columns.map((column) => <td className="px-4 py-3.5 text-[#2A2A28]" key={column.key}>{column.render ? column.render(row) : row[column.key]}</td>)}
+                {columns.map((column) => <td className="px-3.5 sm:px-4 py-3 text-[#2A2A28]" key={column.key}>{column.render ? column.render(row) : row[column.key]}</td>)}
               </tr>
             ))}
           </tbody>
@@ -199,15 +199,15 @@ const Reports = () => {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="text-2xl font-bold text-[#2A2A28]">Reports</h2>
-          <p className="text-sm text-[#5A5A55]">Analyze library performance and export operational reports for reviews, finance, and compliance.</p>
+        <div className="min-w-0">
+          <h2 className="text-xl sm:text-2xl font-bold text-[#2A2A28]">Reports</h2>
+          <p className="text-xs sm:text-sm text-[#5A5A55]">Analyze library performance and export operational reports for reviews, finance, and compliance.</p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <button className="btn-secondary" onClick={load}><RefreshCw className="h-4 w-4" /> Refresh</button>
+        <div className="flex w-full sm:w-auto flex-wrap gap-2">
+          <button className="btn-secondary px-3 py-2 text-xs sm:text-sm" onClick={load}><RefreshCw className="h-4 w-4" /> Refresh</button>
           <div className="relative">
             <button
-              className="btn-secondary"
+              className="btn-secondary px-3 py-2 text-xs sm:text-sm"
               onClick={() => setExportOpen((prev) => !prev)}
             >
               <Download className="h-4 w-4" />
@@ -215,7 +215,7 @@ const Reports = () => {
               <ChevronDown className="h-3.5 w-3.5" />
             </button>
             {exportOpen && (
-              <div className="absolute right-0 z-20 mt-2 w-64 rounded-2xl border border-[#2A2A28]/15 bg-white p-1.5 shadow-[0_12px_28px_rgba(42,42,40,0.12)]">
+              <div className="absolute left-0 sm:left-auto sm:right-0 z-20 mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-2xl border border-[#2A2A28]/15 bg-white p-1.5 shadow-[0_12px_28px_rgba(42,42,40,0.12)]">
                 <button
                   onClick={exportCsv}
                   className="flex w-full flex-col rounded-xl px-3 py-2 text-left transition hover:bg-[#F5F1E6]"
@@ -247,14 +247,14 @@ const Reports = () => {
               </div>
             )}
           </div>
-          <button className="btn-secondary" onClick={exportJson}><FileText className="h-4 w-4" /> JSON</button>
-          <button className="btn-primary" onClick={() => window.print()}><Printer className="h-4 w-4" /> Print</button>
+          <button className="btn-secondary px-3 py-2 text-xs sm:text-sm" onClick={exportJson}><FileText className="h-4 w-4" /> JSON</button>
+          <button className="btn-primary px-3 py-2 text-xs sm:text-sm" onClick={() => window.print()}><Printer className="h-4 w-4" /> Print</button>
         </div>
       </div>
 
       {error && <ErrorBox message={error} />}
 
-      <div className="grid gap-4 md:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3 xl:grid-cols-6">
         <StatCard label="Book Titles" value={report.totalBooks} />
         <StatCard label="Total Copies" value={report.totalCopies} tone="teal" />
         <StatCard label="Issued Copies" value={report.issuedCopies} tone="amber" />
@@ -263,23 +263,23 @@ const Reports = () => {
         <StatCard label="Fine Exposure" value={`Rs. ${report.estimatedFineExposure}`} tone="rose" />
       </div>
 
-      <div className="grid gap-4 md:grid-cols-4">
-        <div className="card"><p className="text-sm text-[#5A5A55] font-medium">Pending issue requests</p><p className="mt-1 text-3xl font-extrabold text-[#0369A1] tabular-nums">{report.pendingRequests}</p></div>
-        <div className="card"><p className="text-sm text-[#5A5A55]">Active reservations</p><p className="mt-1 text-3xl font-bold text-mint">{report.activeReservations}</p></div>
-        <div className="card"><p className="text-sm text-[#5A5A55]">Low-stock titles</p><p className="mt-1 text-3xl font-bold text-[#6B5B00]">{report.lowStockCount}</p></div>
-        <div className="card"><p className="text-sm text-[#5A5A55]">Active students</p><p className="mt-1 text-3xl font-bold text-[#2A2A28]">{report.activeStudents}</p><p className="mt-2 text-sm text-[#5A5A55]">{report.newStudentsThisWeek} new this week</p></div>
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
+        <div className="card min-w-0"><p className="text-xs sm:text-sm text-[#5A5A55] font-medium">Pending requests</p><p className="mt-1 text-2xl sm:text-3xl font-extrabold text-[#0369A1] tabular-nums">{report.pendingRequests}</p></div>
+        <div className="card min-w-0"><p className="text-xs sm:text-sm text-[#5A5A55] font-medium">Active reservations</p><p className="mt-1 text-2xl sm:text-3xl font-bold text-[#2F6B1E] tabular-nums">{report.activeReservations}</p></div>
+        <div className="card min-w-0"><p className="text-xs sm:text-sm text-[#5A5A55] font-medium">Low-stock titles</p><p className="mt-1 text-2xl sm:text-3xl font-bold text-[#6B5B00] tabular-nums">{report.lowStockCount}</p></div>
+        <div className="card min-w-0"><p className="text-xs sm:text-sm text-[#5A5A55] font-medium">Active students</p><p className="mt-1 text-2xl sm:text-3xl font-bold text-[#2A2A28] tabular-nums">{report.activeStudents}</p><p className="mt-1 sm:mt-2 text-xs text-[#5A5A55]">{report.newStudentsThisWeek} new this week</p></div>
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-2">
+      <div className="grid gap-4 sm:gap-6 xl:grid-cols-2">
         <ChartCard title="Library Overview">
-          <ResponsiveContainer width="100%" height="86%">
-            <BarChart data={report.chart} margin={{ top: 18, right: 8, left: -12, bottom: 4 }}>
+          <ResponsiveContainer width="100%" height="84%">
+            <BarChart data={report.chart} margin={{ top: 18, right: 8, left: -16, bottom: 16 }}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E1D8" />
-              <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#5A5A55" }} interval={0} />
-              <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#5A5A55" }} />
+              <XAxis dataKey="label" tick={{ fontSize: 10, fill: "#5A5A55" }} interval={0} angle={-20} textAnchor="end" height={40} />
+              <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: "#5A5A55" }} />
               <Tooltip />
               <Bar dataKey="value" fill="#0369A1" radius={[6, 6, 0, 0]}>
-                <LabelList dataKey="value" position="top" style={{ fontSize: 11, fill: "#2A2A28", fontWeight: 700 }} />
+                <LabelList dataKey="value" position="top" style={{ fontSize: 10, fill: "#2A2A28", fontWeight: 700 }} />
               </Bar>
             </BarChart>
           </ResponsiveContainer>
@@ -287,14 +287,14 @@ const Reports = () => {
 
         <ChartCard title="Issue Request Trend">
           {report.issueTrend?.length ? (
-            <ResponsiveContainer width="100%" height="86%">
-              <LineChart data={report.issueTrend} margin={{ top: 18, right: 16, left: -12, bottom: 4 }}>
+            <ResponsiveContainer width="100%" height="84%">
+              <LineChart data={report.issueTrend} margin={{ top: 18, right: 16, left: -16, bottom: 4 }}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E1D8" />
-                <XAxis dataKey="label" tickFormatter={formatMonthLabel} tick={{ fontSize: 11, fill: "#5A5A55" }} interval={0} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#5A5A55" }} />
+                <XAxis dataKey="label" tickFormatter={formatMonthLabel} tick={{ fontSize: 10, fill: "#5A5A55" }} interval={0} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: "#5A5A55" }} />
                 <Tooltip labelFormatter={formatMonthLabel} />
                 <Line type="monotone" dataKey="value" stroke="#5FA83A" strokeWidth={3} dot={{ r: 4, fill: "#5FA83A" }}>
-                  <LabelList dataKey="value" position="top" offset={8} style={{ fontSize: 11, fill: "#2A2A28", fontWeight: 700 }} />
+                  <LabelList dataKey="value" position="top" offset={8} style={{ fontSize: 10, fill: "#2A2A28", fontWeight: 700 }} />
                 </Line>
               </LineChart>
             </ResponsiveContainer>
@@ -304,12 +304,12 @@ const Reports = () => {
         </ChartCard>
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-3">
+      <div className="grid gap-4 sm:gap-6 xl:grid-cols-3">
         <ChartCard title="Inventory Split">
           {inventorySplit.some((i) => i.value > 0) ? (
-            <ResponsiveContainer width="100%" height="86%">
+            <ResponsiveContainer width="100%" height="84%">
               <PieChart>
-                <Pie data={inventorySplit} dataKey="value" nameKey="label" outerRadius={75} innerRadius={40} paddingAngle={3} label>
+                <Pie data={inventorySplit} dataKey="value" nameKey="label" outerRadius={56} innerRadius={28} paddingAngle={3} label>
                   {inventorySplit.map((entry, index) => <Cell key={entry.label} fill={colors[index]} />)}
                 </Pie>
                 <Tooltip />
@@ -323,14 +323,14 @@ const Reports = () => {
 
         <ChartCard title="Request Status">
           {report.requestStatusDistribution?.length ? (
-            <ResponsiveContainer width="100%" height="86%">
+            <ResponsiveContainer width="100%" height="84%">
               <PieChart>
                 <Pie
                   data={report.requestStatusDistribution.map((d) => ({ ...d, label: formatChartLabel(d.label) }))}
                   dataKey="value"
                   nameKey="label"
-                  outerRadius={75}
-                  innerRadius={40}
+                  outerRadius={56}
+                  innerRadius={28}
                   paddingAngle={3}
                   label
                 >
@@ -347,14 +347,14 @@ const Reports = () => {
 
         <ChartCard title="Reservation Status">
           {report.reservationStatusDistribution?.length ? (
-            <ResponsiveContainer width="100%" height="86%">
+            <ResponsiveContainer width="100%" height="84%">
               <PieChart>
                 <Pie
                   data={report.reservationStatusDistribution.map((d) => ({ ...d, label: formatChartLabel(d.label) }))}
                   dataKey="value"
                   nameKey="label"
-                  outerRadius={75}
-                  innerRadius={40}
+                  outerRadius={56}
+                  innerRadius={28}
                   paddingAngle={3}
                   label
                 >
@@ -370,17 +370,17 @@ const Reports = () => {
         </ChartCard>
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-2">
+      <div className="grid gap-4 sm:gap-6 xl:grid-cols-2">
         <ChartCard title="Books by Category">
           {report.categoryDistribution?.length ? (
-            <ResponsiveContainer width="100%" height="86%">
-              <BarChart data={report.categoryDistribution} margin={{ top: 18, right: 8, left: -12, bottom: 20 }}>
+            <ResponsiveContainer width="100%" height="84%">
+              <BarChart data={report.categoryDistribution} margin={{ top: 18, right: 8, left: -16, bottom: 20 }}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E1D8" />
-                <XAxis dataKey="label" tickFormatter={formatChartLabel} tick={{ fontSize: 11, fill: "#5A5A55" }} interval={0} angle={-15} textAnchor="end" height={45} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#5A5A55" }} />
+                <XAxis dataKey="label" tickFormatter={formatChartLabel} tick={{ fontSize: 10, fill: "#5A5A55" }} interval={0} angle={-20} textAnchor="end" height={45} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: "#5A5A55" }} />
                 <Tooltip />
                 <Bar dataKey="value" fill="#5FA83A" radius={[6, 6, 0, 0]}>
-                  <LabelList dataKey="value" position="top" style={{ fontSize: 11, fill: "#2A2A28", fontWeight: 700 }} />
+                  <LabelList dataKey="value" position="top" style={{ fontSize: 10, fill: "#2A2A28", fontWeight: 700 }} />
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
@@ -391,14 +391,14 @@ const Reports = () => {
 
         <ChartCard title="Department Activity">
           {report.departmentActivity?.length ? (
-            <ResponsiveContainer width="100%" height="86%">
-              <BarChart data={report.departmentActivity} margin={{ top: 18, right: 8, left: -12, bottom: 20 }}>
+            <ResponsiveContainer width="100%" height="84%">
+              <BarChart data={report.departmentActivity} margin={{ top: 18, right: 8, left: -16, bottom: 20 }}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E1D8" />
-                <XAxis dataKey="label" tickFormatter={formatChartLabel} tick={{ fontSize: 11, fill: "#5A5A55" }} interval={0} angle={-15} textAnchor="end" height={45} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#5A5A55" }} />
+                <XAxis dataKey="label" tickFormatter={formatChartLabel} tick={{ fontSize: 10, fill: "#5A5A55" }} interval={0} angle={-20} textAnchor="end" height={45} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: "#5A5A55" }} />
                 <Tooltip />
                 <Bar dataKey="value" fill="#E5C800" radius={[6, 6, 0, 0]}>
-                  <LabelList dataKey="value" position="top" style={{ fontSize: 11, fill: "#2A2A28", fontWeight: 700 }} />
+                  <LabelList dataKey="value" position="top" style={{ fontSize: 10, fill: "#2A2A28", fontWeight: 700 }} />
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
@@ -408,7 +408,7 @@ const Reports = () => {
         </ChartCard>
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-2">
+      <div className="grid gap-4 sm:gap-6 xl:grid-cols-2">
         <DataTable
           title="Most Popular Books"
           rows={report.popularBooks}
@@ -430,7 +430,7 @@ const Reports = () => {
         />
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-2">
+      <div className="grid gap-4 sm:gap-6 xl:grid-cols-2">
         <DataTable
           title="Low Stock Books"
           rows={report.lowStockBooks}

@@ -74,11 +74,11 @@ const BookSearch = () => {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-2xl font-bold">Book Search</h2>
-        <p className="text-sm text-slate-500">Find books by title, author, category, topic, and availability.</p>
+        <h2 className="text-xl sm:text-2xl font-bold text-[#2A2A28]">Book Search</h2>
+        <p className="text-xs sm:text-sm text-[#5A5A55]">Find books by title, author, category, topic, and availability.</p>
       </div>
       
-      <div className="card grid gap-3 md:grid-cols-2 xl:grid-cols-[1.3fr_1fr_1fr_1fr_1fr_auto_auto]">
+      <div className="card grid gap-2.5 sm:gap-3 grid-cols-1 sm:grid-cols-2 xl:grid-cols-[1.3fr_1fr_1fr_1fr_1fr_auto_auto]">
         <input className="input" placeholder="Search title, author, tag" value={filters.q} onChange={(e) => setFilters({ ...filters, q: e.target.value })} />
         
         <select className="input" value={filters.title} onChange={(e) => setFilters({ ...filters, title: e.target.value })}>
@@ -106,7 +106,7 @@ const BookSearch = () => {
           Available
         </label>
         
-        <button className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#2A2A28] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#2A2A28]/90" onClick={load}>Search</button>
+        <button className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-[#2A2A28] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#2A2A28]/90" onClick={load}>Search</button>
       </div>
 
       {message && (

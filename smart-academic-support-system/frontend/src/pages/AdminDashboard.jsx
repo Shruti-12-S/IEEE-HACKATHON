@@ -39,11 +39,11 @@ const formatChartLabel = (val = "") => {
 };
 
 const MiniList = ({ title, children, to, actionLabel }) => (
-  <section className="card flex flex-col justify-between">
-    <div>
-      <div className="flex items-center justify-between gap-3 border-b border-[#2A2A28]/10 pb-3">
+  <section className="card min-w-0 flex flex-col justify-between overflow-hidden">
+    <div className="min-w-0">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#2A2A28]/10 pb-3">
         <h2 className="font-bold text-[#2A2A28] text-sm">{title}</h2>
-        {to && <Link className="text-xs font-bold text-[#0369A1] hover:underline" to={to}>{actionLabel || "View all"}</Link>}
+        {to && <Link className="shrink-0 text-xs font-bold text-[#0369A1] hover:underline" to={to}>{actionLabel || "View all"}</Link>}
       </div>
       <div className="mt-4 space-y-3">{children}</div>
     </div>
@@ -136,7 +136,7 @@ const AdminDashboard = () => {
     <div className="space-y-6">
       {/* Welcome Banner */}
       <div
-        className="rounded-2xl bg-[#2A2A28] p-6 sm:p-7 text-[#F5F1E6] shadow-[0_10px_28px_rgba(42,42,40,0.12)] relative overflow-hidden"
+        className="rounded-2xl bg-[#2A2A28] p-5 sm:p-7 text-[#F5F1E6] shadow-[0_10px_28px_rgba(42,42,40,0.12)] relative overflow-hidden"
         style={{
           backgroundColor: "#2A2A28",
           backgroundImage:
@@ -144,13 +144,13 @@ const AdminDashboard = () => {
         }}
       >
         <div className="relative space-y-2">
-          <span className="inline-block rounded-full bg-[#8BD35F] px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#2A2A28]">
+          <span className="inline-block rounded-full bg-[#8BD35F] px-3 py-1 text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#2A2A28]">
             CampusShelf Admin
           </span>
-          <h2 className="text-2xl font-extrabold sm:text-3xl tracking-tight text-white">
+          <h2 className="text-xl font-extrabold sm:text-3xl tracking-tight text-white">
             Operations Control Center
           </h2>
-          <p className="max-w-xl text-sm text-[#F5F1E6]/80 leading-relaxed">
+          <p className="max-w-xl text-xs sm:text-sm text-[#F5F1E6]/80 leading-relaxed">
             Monitor live library activity, approve student checkouts, track overdue fines, and review campus utilization reports.
           </p>
         </div>
@@ -177,8 +177,8 @@ const AdminDashboard = () => {
             <CheckCircle2 className="h-5 w-5 shrink-0 text-[#2F6B1E]" />
             <p className="text-sm font-semibold">{message}</p>
           </div>
-          <button onClick={() => setMessage("")} className="text-emerald-500 hover:text-[#2F6B1E]">
-            <X className="h-4.5 w-4.5" />
+          <button onClick={() => setMessage("")} aria-label="Dismiss message" className="text-[#2F6B1E]/70 hover:text-[#2F6B1E]">
+            <X className="h-4 w-4" />
           </button>
         </div>
       )}
@@ -190,80 +190,80 @@ const AdminDashboard = () => {
             <XCircle className="h-5 w-5 shrink-0 text-[#B42318]" />
             <p className="text-sm font-semibold">{error}</p>
           </div>
-          <button onClick={() => setError("")} className="text-rose-500 hover:text-[#B42318]">
-            <X className="h-4.5 w-4.5" />
+          <button onClick={() => setError("")} aria-label="Dismiss error" className="text-[#B42318]/70 hover:text-[#B42318]">
+            <X className="h-4 w-4" />
           </button>
         </div>
       )}
 
       {/* Grid of Statistics Cards */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-6">
         <StatCard label="Book Titles" value={report.totalBooks} icon={BookOpen} tone="blue" />
         <StatCard label="Total Copies" value={report.totalCopies} icon={LibraryBig} tone="teal" />
         <StatCard label="Issued Books" value={report.issuedBooks} icon={BarChart3} tone="teal" />
         <StatCard label="Overdue" value={report.overdueBooks} icon={Clock} tone="rose" />
-        <StatCard label="Active Students" value={report.activeStudents} icon={Users} tone="amber" />
+        <StatCard label="Students" value={report.activeStudents} icon={Users} tone="amber" />
         <StatCard label="Reservations" value={report.activeReservations} icon={BookMarked} tone="blue" />
       </div>
 
       {/* Action alerts cards grid */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-2xl border border-[#2A2A28]/10 bg-white p-5 shadow-[0_6px_18px_rgba(42,42,40,0.05)] flex flex-col justify-between border-l-4 border-l-[#0369A1]">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <div className="rounded-2xl border border-[#2A2A28]/10 bg-white p-3.5 sm:p-5 shadow-[0_6px_18px_rgba(42,42,40,0.05)] flex flex-col justify-between border-l-4 border-l-[#0369A1] min-w-0">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-[#5A5A55]">Pending Approvals</p>
-            <p className="mt-1 text-3xl font-extrabold text-[#2A2A28] tabular-nums">{report.pendingRequests}</p>
+            <p className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#5A5A55] leading-tight">Pending Approvals</p>
+            <p className="mt-1 text-2xl sm:text-3xl font-extrabold text-[#2A2A28] tabular-nums">{report.pendingRequests}</p>
           </div>
-          <Link className="mt-3 text-xs font-bold text-[#0369A1] hover:underline" to="/admin/issues">Review requests →</Link>
+          <Link className="mt-2.5 sm:mt-3 text-[11px] sm:text-xs font-bold text-[#0369A1] hover:underline" to="/admin/issues">Review requests →</Link>
         </div>
-        <div className="rounded-2xl border border-[#2A2A28]/10 bg-white p-5 shadow-[0_6px_18px_rgba(42,42,40,0.05)] flex flex-col justify-between border-l-4 border-l-[#E5C800]">
+        <div className="rounded-2xl border border-[#2A2A28]/10 bg-white p-3.5 sm:p-5 shadow-[0_6px_18px_rgba(42,42,40,0.05)] flex flex-col justify-between border-l-4 border-l-[#E5C800] min-w-0">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-[#5A5A55]">Low-stock titles</p>
-            <p className="mt-1 text-3xl font-extrabold text-[#2A2A28] tabular-nums">{report.lowStockCount}</p>
+            <p className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#5A5A55] leading-tight">Low-stock titles</p>
+            <p className="mt-1 text-2xl sm:text-3xl font-extrabold text-[#2A2A28] tabular-nums">{report.lowStockCount}</p>
           </div>
-          <Link className="mt-3 text-xs font-bold text-[#0369A1] hover:underline" to="/admin/books">Manage inventory →</Link>
+          <Link className="mt-2.5 sm:mt-3 text-[11px] sm:text-xs font-bold text-[#0369A1] hover:underline" to="/admin/books">Manage inventory →</Link>
         </div>
-        <div className="rounded-2xl border border-[#2A2A28]/10 bg-white p-5 shadow-[0_6px_18px_rgba(42,42,40,0.05)] flex flex-col justify-between border-l-4 border-l-[#FF7A5C]">
+        <div className="rounded-2xl border border-[#2A2A28]/10 bg-white p-3.5 sm:p-5 shadow-[0_6px_18px_rgba(42,42,40,0.05)] flex flex-col justify-between border-l-4 border-l-[#FF7A5C] min-w-0">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-[#5A5A55]">Unavailable titles</p>
-            <p className="mt-1 text-3xl font-extrabold text-[#B42318] tabular-nums">{report.unavailableCount}</p>
+            <p className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#5A5A55] leading-tight">Unavailable titles</p>
+            <p className="mt-1 text-2xl sm:text-3xl font-extrabold text-[#B42318] tabular-nums">{report.unavailableCount}</p>
           </div>
-          <Link className="mt-3 text-xs font-bold text-[#0369A1] hover:underline" to="/admin/reservations">Check reservations →</Link>
+          <Link className="mt-2.5 sm:mt-3 text-[11px] sm:text-xs font-bold text-[#0369A1] hover:underline" to="/admin/reservations">Check reservations →</Link>
         </div>
-        <div className="rounded-2xl border border-[#2A2A28]/10 bg-white p-5 shadow-[0_6px_18px_rgba(42,42,40,0.05)] flex flex-col justify-between border-l-4 border-l-[#8BD35F]">
+        <div className="rounded-2xl border border-[#2A2A28]/10 bg-white p-3.5 sm:p-5 shadow-[0_6px_18px_rgba(42,42,40,0.05)] flex flex-col justify-between border-l-4 border-l-[#8BD35F] min-w-0">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-[#5A5A55]">New students this week</p>
-            <p className="mt-1 text-3xl font-extrabold text-[#2F6B1E] tabular-nums">{report.newStudentsThisWeek}</p>
+            <p className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#5A5A55] leading-tight">New this week</p>
+            <p className="mt-1 text-2xl sm:text-3xl font-extrabold text-[#2F6B1E] tabular-nums">{report.newStudentsThisWeek}</p>
           </div>
-          <p className="mt-3 text-xs text-[#5A5A55] font-semibold">Avg rating: {report.averageRating?.toFixed(1) || "0.0"}/5.0</p>
+          <p className="mt-2.5 sm:mt-3 text-[11px] sm:text-xs text-[#5A5A55] font-semibold">Avg rating: {report.averageRating?.toFixed(1) || "0.0"}/5.0</p>
         </div>
       </div>
 
       {/* Main Analytics charts */}
-      <div className="grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">
-        <section className="card h-80">
-          <div className="mb-3 flex items-center justify-between">
+      <div className="grid gap-4 sm:gap-6 xl:grid-cols-[1.2fr_0.8fr]">
+        <section className="card h-72 sm:h-80 min-w-0 overflow-hidden">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-bold text-[#2A2A28] text-sm">Library Borrow Overview</h2>
-            <Link className="text-xs font-bold text-[#0369A1] hover:underline" to="/admin/reports">Full reports</Link>
+            <Link className="shrink-0 text-xs font-bold text-[#0369A1] hover:underline" to="/admin/reports">Full reports</Link>
           </div>
-          <ResponsiveContainer width="100%" height="86%">
-            <BarChart data={report.chart} margin={{ top: 18, right: 8, left: -12, bottom: 4 }}>
+          <ResponsiveContainer width="100%" height="84%">
+            <BarChart data={report.chart} margin={{ top: 18, right: 8, left: -16, bottom: 16 }}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E1D8" />
-              <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#5A5A55" }} interval={0} />
-              <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#5A5A55" }} />
+              <XAxis dataKey="label" tick={{ fontSize: 10, fill: "#5A5A55" }} interval={0} angle={-20} textAnchor="end" height={40} />
+              <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: "#5A5A55" }} />
               <Tooltip />
               <Bar dataKey="value" fill="#0369A1" radius={[6, 6, 0, 0]}>
-                <LabelList dataKey="value" position="top" style={{ fontSize: 11, fill: "#2A2A28", fontWeight: 700 }} />
+                <LabelList dataKey="value" position="top" style={{ fontSize: 10, fill: "#2A2A28", fontWeight: 700 }} />
               </Bar>
             </BarChart>
           </ResponsiveContainer>
         </section>
 
-        <section className="card h-80">
+        <section className="card h-72 sm:h-80 min-w-0 overflow-hidden">
           <h2 className="mb-3 font-bold text-[#2A2A28] text-sm">Inventory Distribution</h2>
           {inventoryChart.some((i) => i.value > 0) ? (
-            <ResponsiveContainer width="100%" height="86%">
+            <ResponsiveContainer width="100%" height="84%">
               <PieChart>
-                <Pie data={inventoryChart} dataKey="value" nameKey="label" outerRadius={78} innerRadius={42} paddingAngle={3} label>
+                <Pie data={inventoryChart} dataKey="value" nameKey="label" outerRadius={56} innerRadius={28} paddingAngle={3} label>
                   {inventoryChart.map((entry, index) => <Cell key={entry.label} fill={colors[index]} />)}
                 </Pie>
                 <Tooltip />
@@ -277,12 +277,12 @@ const AdminDashboard = () => {
       </div>
 
       {/* Category and request trends */}
-      <div className="grid gap-6 xl:grid-cols-2">
-        <section className="card h-80">
+      <div className="grid gap-4 sm:gap-6 xl:grid-cols-2">
+        <section className="card h-72 sm:h-80 min-w-0 overflow-hidden">
           <h2 className="mb-3 font-bold text-[#2A2A28] text-sm">Books by Course Category</h2>
           {report.categoryDistribution?.length ? (
-            <ResponsiveContainer width="100%" height="86%">
-              <AreaChart data={report.categoryDistribution} margin={{ top: 18, right: 12, left: -12, bottom: 20 }}>
+            <ResponsiveContainer width="100%" height="84%">
+              <AreaChart data={report.categoryDistribution} margin={{ top: 18, right: 10, left: -16, bottom: 20 }}>
                 <defs>
                   <linearGradient id="colorCategory" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor="#8BD35F" stopOpacity={0.45}/>
@@ -290,11 +290,11 @@ const AdminDashboard = () => {
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E1D8" />
-                <XAxis dataKey="label" tickFormatter={formatChartLabel} tick={{ fontSize: 11, fill: "#5A5A55" }} interval={0} angle={-15} textAnchor="end" height={45} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#5A5A55" }} />
+                <XAxis dataKey="label" tickFormatter={formatChartLabel} tick={{ fontSize: 10, fill: "#5A5A55" }} interval={0} angle={-20} textAnchor="end" height={48} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: "#5A5A55" }} />
                 <Tooltip />
                 <Area dataKey="value" stroke="#4D8B2A" fill="url(#colorCategory)" strokeWidth={2.5}>
-                  <LabelList dataKey="value" position="top" style={{ fontSize: 11, fill: "#2A2A28", fontWeight: 700 }} />
+                  <LabelList dataKey="value" position="top" style={{ fontSize: 10, fill: "#2A2A28", fontWeight: 700 }} />
                 </Area>
               </AreaChart>
             </ResponsiveContainer>
@@ -303,17 +303,17 @@ const AdminDashboard = () => {
           )}
         </section>
 
-        <section className="card h-80">
+        <section className="card h-72 sm:h-80 min-w-0 overflow-hidden">
           <h2 className="mb-3 font-bold text-[#2A2A28] text-sm">Request Status Distribution</h2>
           {report.requestStatusDistribution?.length ? (
-            <ResponsiveContainer width="100%" height="86%">
-              <BarChart data={report.requestStatusDistribution.map((d) => ({ ...d, label: formatChartLabel(d.label) }))} margin={{ top: 18, right: 8, left: -12, bottom: 4 }}>
+            <ResponsiveContainer width="100%" height="84%">
+              <BarChart data={report.requestStatusDistribution.map((d) => ({ ...d, label: formatChartLabel(d.label) }))} margin={{ top: 18, right: 8, left: -16, bottom: 10 }}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E1D8" />
-                <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#5A5A55" }} interval={0} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#5A5A55" }} />
+                <XAxis dataKey="label" tick={{ fontSize: 10, fill: "#5A5A55" }} interval={0} angle={-15} textAnchor="end" height={38} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: "#5A5A55" }} />
                 <Tooltip />
                 <Bar dataKey="value" fill="#5FA83A" radius={[6, 6, 0, 0]}>
-                  <LabelList dataKey="value" position="top" style={{ fontSize: 11, fill: "#2A2A28", fontWeight: 700 }} />
+                  <LabelList dataKey="value" position="top" style={{ fontSize: 10, fill: "#2A2A28", fontWeight: 700 }} />
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
@@ -324,7 +324,7 @@ const AdminDashboard = () => {
       </div>
 
       {/* Operations action columns */}
-      <div className="grid gap-6 xl:grid-cols-3">
+      <div className="grid gap-4 sm:gap-6 xl:grid-cols-3">
         {/* Pending approvals */}
         <MiniList title="Pending Issue Requests" to="/admin/issues" actionLabel="Reviews panel">
           {report.pendingIssueRequests.length ? report.pendingIssueRequests.map((issue) => (
@@ -338,15 +338,15 @@ const AdminDashboard = () => {
                   <p className="text-[11px] text-[#5A5A55] mt-0.5 truncate">{issue.student?.name || "Unknown Student"} • {issue.student?.department || "General"}</p>
                 </div>
               </div>
-              <div className="flex gap-2 justify-end border-t border-slate-50 pt-2.5">
+              <div className="flex gap-2 justify-end border-t border-[#2A2A28]/10 pt-2.5">
                 <button 
-                  className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 transition" 
+                  className="inline-flex flex-1 sm:flex-initial items-center justify-center gap-1 rounded-lg bg-[#2F6B1E] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#245316] transition" 
                   onClick={() => issueAction(issue._id, "approve")}
                 >
                   <CheckCircle2 className="h-3.5 w-3.5" /> Approve
                 </button>
                 <button 
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#FF7A5C]/30 bg-[#FF7A5C]/15 px-3 py-1.5 text-xs font-bold text-[#B42318] hover:bg-[#FF7A5C]/15 transition" 
+                  className="inline-flex flex-1 sm:flex-initial items-center justify-center gap-1 rounded-lg border border-[#FF7A5C]/30 bg-[#FF7A5C]/15 px-3 py-1.5 text-xs font-bold text-[#B42318] hover:bg-[#FF7A5C]/25 transition" 
                   onClick={() => issueAction(issue._id, "reject")}
                 >
                   <XCircle className="h-3.5 w-3.5" /> Reject
@@ -452,13 +452,13 @@ const AdminDashboard = () => {
       </div>
 
       {/* Inventory Health & Recent Logs */}
-      <div className="grid gap-6 xl:grid-cols-[0.9fr_1.1fr]">
+      <div className="grid gap-4 sm:gap-6 xl:grid-cols-[0.9fr_1.1fr]">
         <MiniList title="Inventory Health Tracker" to="/admin/books" actionLabel="Open inventory">
           {report.lowStockBooks.length ? report.lowStockBooks.map((book) => (
-            <div className="flex items-center justify-between rounded-xl border border-[#2A2A28]/10 p-3 hover:bg-[#F5F1E6]/70 transition gap-2" key={book._id}>
-              <div className="min-w-0">
+            <div className="flex items-center justify-between rounded-xl border border-[#2A2A28]/10 p-3 hover:bg-[#F5F1E6]/70 transition gap-2 min-w-0" key={book._id}>
+              <div className="min-w-0 flex-1">
                 <p className="font-bold text-[#2A2A28] text-sm truncate">{book.title}</p>
-                <p className="text-xs text-[#5A5A55] mt-0.5">{book.category} • Shelf: {book.shelfLocation || "None"}</p>
+                <p className="text-xs text-[#5A5A55] mt-0.5 truncate">{book.category} • Shelf: {book.shelfLocation || "None"}</p>
               </div>
               <span className={`shrink-0 rounded px-2.5 py-1 text-xs font-bold ${
                 book.availableCopies === 0 ? "bg-[#FF7A5C]/15 text-[#B42318]" : "bg-[#F5E01A]/30 text-[#6B5B00]"
@@ -471,17 +471,17 @@ const AdminDashboard = () => {
 
         <MiniList title="Recent Library Logs">
           {report.recentIssueRequests.length ? report.recentIssueRequests.map((issue) => (
-            <div className="flex items-center justify-between rounded-xl border border-[#2A2A28]/10 p-3 hover:bg-[#F5F1E6]/70 transition gap-2" key={issue._id}>
-              <div className="min-w-0">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between rounded-xl border border-[#2A2A28]/10 p-3 hover:bg-[#F5F1E6]/70 transition gap-2 min-w-0" key={issue._id}>
+              <div className="min-w-0 flex-1">
                 <p className="font-bold text-[#2A2A28] text-sm truncate">{issue.book?.title}</p>
-                <p className="text-xs text-[#5A5A55] mt-0.5">{issue.student?.name} • Checked: {fmtDate(issue.createdAt)}</p>
+                <p className="text-xs text-[#5A5A55] mt-0.5 truncate">{issue.student?.name} • Checked: {fmtDate(issue.createdAt)}</p>
               </div>
-              <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+              <span className={`self-start sm:self-center shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
                 issue.status === 'approved' ? 'bg-[#8BD35F]/20 text-[#2F6B1E] border border-[#8BD35F]/40' :
                 issue.status === 'pending' ? 'bg-[#F5E01A]/30 text-[#6B5B00] border border-[#F5E01A]/50' :
                 'bg-[#F5F1E6]/70 text-[#5A5A55] border border-[#2A2A28]/10'
               }`}>
-                {issue.status}
+                {issue.status.replace("_", " ")}
               </span>
             </div>
           )) : <Empty title="No recent activity logged" text="Activity stats will populate as actions occur." />}
@@ -489,16 +489,16 @@ const AdminDashboard = () => {
       </div>
 
       {/* Popular library assets */}
-      <section className="card">
+      <section className="card min-w-0 overflow-hidden">
         <h2 className="font-bold text-[#2A2A28] text-sm border-b border-[#2A2A28]/10 pb-3">Most Popular Books & Demand Analysis</h2>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {report.popularBooks.map((book) => (
-            <div className="rounded-xl border border-[#2A2A28]/10 p-3 hover:shadow-sm transition" key={book._id}>
+            <div className="rounded-xl border border-[#2A2A28]/10 p-3 hover:shadow-sm transition min-w-0" key={book._id}>
               <p className="font-bold text-[#2A2A28] text-sm truncate">{book.title}</p>
-              <p className="text-xs text-[#5A5A55] mt-0.5">{book.author}</p>
-              <div className="mt-2 flex justify-between items-center text-xs text-[#5A5A55]">
-                <span>{book.issueCount} borrow requests</span>
-                <span className="font-bold text-[#5A5A55]">{book.averageRating?.toFixed(1) || "0.0"} / 5.0 ⭐</span>
+              <p className="text-xs text-[#5A5A55] mt-0.5 truncate">{book.author}</p>
+              <div className="mt-2 flex flex-wrap justify-between items-center gap-1 text-xs text-[#5A5A55]">
+                <span>{book.issueCount} borrows</span>
+                <span className="font-bold text-[#2A2A28]">{book.averageRating?.toFixed(1) || "0.0"} / 5.0 ⭐</span>
               </div>
             </div>
           ))}
