@@ -5,8 +5,20 @@ export const notFound = (req, res, next) => {
 };
 
 export const errorHandler = (err, req, res, next) => {
-  const statusCode = res.statusCode === 200 ? 500 : res.statusCode;
-  const message = err.name === "ValidationError" ? Object.values(err.errors).map((e) => e.message).join(", ") : err.message;
+  let statusCode = res.statusCode === 200 ? 500 : res.statusCode;
+  let message = err.message;
+
+  if (err.name === "ValidationError") {
+    statusCode = 400;
+    message = Object.values(err.errors).map((e) => e.message).join(", ");
+  } else if (err.name === "CastError") {
+    statusCode = 400;
+    message = `Invalid ${err.path || "identifier"} format`;
+  } else if (err.code === 11000) {
+    statusCode = 409;
+    const field = Object.keys(err.keyPattern || {})[0] || "value";
+    message = `Duplicate ${field}: record already exists`;
+  }
 
   res.status(statusCode).json({
     message,

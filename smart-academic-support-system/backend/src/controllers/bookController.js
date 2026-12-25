@@ -1,15 +1,20 @@
 import Book from "../models/Book.js";
+import IssueRequest from "../models/IssueRequest.js";
+import Reservation from "../models/Reservation.js";
 import Review from "../models/Review.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
+import { logAudit } from "../utils/audit.js";
+
+const escapeRegex = (value = "") => String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 export const listBooks = asyncHandler(async (req, res) => {
   const { q, title, author, category, topic, available, lowStock } = req.query;
   const filter = {};
   if (q) filter.$text = { $search: q };
-  if (title) filter.title = new RegExp(title, "i");
-  if (author) filter.author = new RegExp(author, "i");
-  if (category) filter.category = new RegExp(category, "i");
-  if (topic) filter.topic = new RegExp(topic, "i");
+  if (title) filter.title = new RegExp(escapeRegex(title), "i");
+  if (author) filter.author = new RegExp(escapeRegex(author), "i");
+  if (category) filter.category = new RegExp(escapeRegex(category), "i");
+  if (topic) filter.topic = new RegExp(escapeRegex(topic), "i");
   if (available === "true") filter.availableCopies = { $gt: 0 };
   if (available === "false") filter.availableCopies = 0;
   if (lowStock === "true") filter.$expr = { $lte: ["$availableCopies", 2] };
@@ -70,16 +75,50 @@ export const createBook = asyncHandler(async (req, res) => {
   const totalCopies = Number(req.body.totalCopies ?? 1);
   const availableCopies = Number(req.body.availableCopies ?? totalCopies);
   if (availableCopies > totalCopies) return res.status(400).json({ message: "Available copies cannot exceed total copies" });
-  const book = await Book.create({ ...req.body, totalCopies, availableCopies });
+  const payload = { ...req.body, totalCopies, availableCopies };
+  if (typeof payload.isbn === "string" && !payload.isbn.trim()) delete payload.isbn;
+  else if (typeof payload.isbn === "string") payload.isbn = payload.isbn.trim();
+  const book = await Book.create(payload);
+  await logAudit({
+    req,
+    action: "book_created",
+    targetType: "book",
+    targetLabel: book.title,
+    details: `Added ${book.totalCopies} copies (${book.category || "General"})`
+  });
   res.status(201).json(book);
 });
 
 export const updateBook = asyncHandler(async (req, res) => {
-  if (Number(req.body.availableCopies) > Number(req.body.totalCopies)) {
+  const existing = await Book.findById(req.params.id);
+  if (!existing) return res.status(404).json({ message: "Book not found" });
+  const nextTotal = req.body.totalCopies !== undefined ? Number(req.body.totalCopies) : existing.totalCopies;
+  const nextAvailable = req.body.availableCopies !== undefined ? Number(req.body.availableCopies) : existing.availableCopies;
+  if (Number.isNaN(nextTotal) || Number.isNaN(nextAvailable) || nextTotal < 0 || nextAvailable < 0) {
+    return res.status(400).json({ message: "Inventory counts must be non-negative numbers" });
+  }
+  if (nextAvailable > nextTotal) {
     return res.status(400).json({ message: "Available copies cannot exceed total copies" });
   }
-  const book = await Book.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
-  if (!book) return res.status(404).json({ message: "Book not found" });
+  const updates = { ...req.body, totalCopies: nextTotal, availableCopies: nextAvailable };
+  if (typeof updates.isbn === "string" && !updates.isbn.trim()) {
+    updates.$unset = { ...(updates.$unset || {}), isbn: 1 };
+    delete updates.isbn;
+  } else if (typeof updates.isbn === "string") {
+    updates.isbn = updates.isbn.trim();
+  }
+  const book = await Book.findByIdAndUpdate(
+    req.params.id,
+    updates,
+    { new: true, runValidators: true }
+  );
+  await logAudit({
+    req,
+    action: "book_updated",
+    targetType: "book",
+    targetLabel: book.title,
+    details: `Copies ${book.availableCopies}/${book.totalCopies}`
+  });
   res.json(book);
 });
 
@@ -90,19 +129,107 @@ export const adjustInventory = asyncHandler(async (req, res) => {
 
   const nextTotal = book.totalCopies + Number(totalDelta);
   const nextAvailable = book.availableCopies + Number(availableDelta);
+  const currentlyIssued = book.totalCopies - book.availableCopies;
   if (nextTotal < 0 || nextAvailable < 0) return res.status(400).json({ message: "Inventory cannot be negative" });
+  if (nextTotal < currentlyIssued) {
+    return res.status(400).json({ message: `Cannot reduce total copies below ${currentlyIssued} currently issued copies` });
+  }
   if (nextAvailable > nextTotal) return res.status(400).json({ message: "Available copies cannot exceed total copies" });
 
   book.totalCopies = nextTotal;
   book.availableCopies = nextAvailable;
   await book.save();
+  await logAudit({
+    req,
+    action: "inventory_adjusted",
+    targetType: "inventory",
+    targetLabel: book.title,
+    details: `Delta total ${totalDelta >= 0 ? "+" : ""}${totalDelta}, available ${availableDelta >= 0 ? "+" : ""}${availableDelta} → ${book.availableCopies}/${book.totalCopies}`
+  });
   res.json(book);
 });
 
 export const deleteBook = asyncHandler(async (req, res) => {
-  const book = await Book.findByIdAndDelete(req.params.id);
+  const book = await Book.findById(req.params.id);
   if (!book) return res.status(404).json({ message: "Book not found" });
+
+  const [activeIssues, activeReservations] = await Promise.all([
+    IssueRequest.countDocuments({ book: book._id, status: { $in: ["pending", "approved", "return_requested"] } }),
+    Reservation.countDocuments({ book: book._id, status: "active" })
+  ]);
+  if (activeIssues > 0 || activeReservations > 0) {
+    return res.status(409).json({
+      message: `Cannot delete "${book.title}" while ${activeIssues} active issue(s) and ${activeReservations} active reservation(s) exist.`
+    });
+  }
+
+  await book.deleteOne();
+  await logAudit({
+    req,
+    action: "book_deleted",
+    targetType: "book",
+    targetLabel: book.title,
+    details: `Removed from catalog (${book.isbn || "no ISBN"})`
+  });
   res.json({ message: "Book deleted" });
+});
+
+export const bulkImportBooks = asyncHandler(async (req, res) => {
+  const rows = Array.isArray(req.body.books) ? req.body.books : [];
+  if (!rows.length) return res.status(400).json({ message: "No books provided for import" });
+
+  const valid = [];
+  const errors = [];
+  rows.forEach((row, index) => {
+    const title = String(row.title || "").trim();
+    const author = String(row.author || "").trim();
+    const category = String(row.category || "").trim();
+    const topic = String(row.topic || category || "General").trim();
+    if (!title || !author || !category) {
+      errors.push(`Row ${index + 1}: title, author, and category are required`);
+      return;
+    }
+    const totalCopies = Math.max(0, Number(row.totalCopies ?? 1) || 1);
+    const availableCopies = Math.min(
+      totalCopies,
+      Math.max(0, row.availableCopies !== undefined && row.availableCopies !== "" ? Number(row.availableCopies) : totalCopies)
+    );
+    const cleanIsbn = String(row.isbn || "").trim();
+    valid.push({
+      title,
+      author,
+      ...(cleanIsbn ? { isbn: cleanIsbn } : {}),
+      category,
+      topic,
+      totalCopies,
+      availableCopies,
+      shelfLocation: String(row.shelfLocation || "").trim(),
+      coverUrl: String(row.coverUrl || "").trim(),
+      description: String(row.description || "").trim(),
+      tags: Array.isArray(row.tags)
+        ? row.tags
+        : String(row.tags || "")
+            .split(",")
+            .map((t) => t.trim())
+            .filter(Boolean)
+    });
+  });
+
+  const inserted = valid.length ? await Book.insertMany(valid, { ordered: false }) : [];
+
+  await logAudit({
+    req,
+    action: "books_bulk_imported",
+    targetType: "inventory",
+    targetLabel: `${inserted.length} books`,
+    details: `Imported ${inserted.length}, skipped ${errors.length}`
+  });
+
+  res.status(201).json({
+    insertedCount: inserted.length,
+    skippedCount: errors.length,
+    errors: errors.slice(0, 10)
+  });
 });
 
 export const rateBook = asyncHandler(async (req, res) => {

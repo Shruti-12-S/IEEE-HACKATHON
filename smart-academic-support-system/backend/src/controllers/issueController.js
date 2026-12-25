@@ -3,24 +3,34 @@ import IssueRequest from "../models/IssueRequest.js";
 import IssuedBook from "../models/IssuedBook.js";
 import Notification from "../models/Notification.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
+import { logAudit } from "../utils/audit.js";
 
 const addDays = (days) => new Date(Date.now() + days * 24 * 60 * 60 * 1000);
 const daysBetween = (from, to) => Math.ceil((from.getTime() - to.getTime()) / (24 * 60 * 60 * 1000));
-const fineFor = (dueDate, rate = 5) => {
-  if (!dueDate || dueDate >= new Date()) return 0;
-  return Math.max(1, daysBetween(new Date(), dueDate)) * rate;
+const fineFor = (dueDate, rate = 5, asOf = new Date()) => {
+  if (!dueDate || dueDate >= asOf) return 0;
+  return Math.max(1, daysBetween(asOf, dueDate)) * rate;
 };
 const issueMeta = (issue) => {
+  const isActive = ["approved", "return_requested"].includes(issue.status);
   const dueDate = issue.dueDate ? new Date(issue.dueDate) : null;
-  const daysRemaining = dueDate ? Math.ceil((dueDate.getTime() - Date.now()) / (24 * 60 * 60 * 1000)) : null;
-  const isOverdue = ["approved", "return_requested"].includes(issue.status) && dueDate && dueDate < new Date();
+  const daysRemaining = isActive && dueDate ? Math.ceil((dueDate.getTime() - Date.now()) / (24 * 60 * 60 * 1000)) : null;
+  const isOverdue = isActive && Boolean(dueDate && dueDate < new Date());
+  let estimatedFine = 0;
+  if (isActive) {
+    estimatedFine = fineFor(dueDate);
+  } else if (issue.status === "returned" && dueDate && issue.returnedAt) {
+    estimatedFine = fineFor(dueDate, 5, new Date(issue.returnedAt));
+  }
   return {
     ...issue.toObject(),
     daysRemaining,
     isOverdue,
-    estimatedFine: fineFor(dueDate)
+    estimatedFine
   };
 };
+
+const MAX_ACTIVE_BORROWS = 5;
 
 export const requestIssue = asyncHandler(async (req, res) => {
   const book = await Book.findById(req.body.bookId);
@@ -32,6 +42,16 @@ export const requestIssue = asyncHandler(async (req, res) => {
     status: { $in: ["pending", "approved", "return_requested"] }
   });
   if (duplicate) return res.status(409).json({ message: "You already have an active request for this book" });
+
+  const activeCount = await IssueRequest.countDocuments({
+    student: req.user._id,
+    status: { $in: ["pending", "approved", "return_requested"] }
+  });
+  if (activeCount >= MAX_ACTIVE_BORROWS) {
+    return res.status(400).json({
+      message: `Borrow limit reached (${MAX_ACTIVE_BORROWS} active books/requests). Please return a book first.`
+    });
+  }
 
   const issue = await IssueRequest.create({ student: req.user._id, book: book._id });
   res.status(201).json(issue);
@@ -106,7 +126,14 @@ export const approveIssue = asyncHandler(async (req, res) => {
   const issue = await IssueRequest.findById(req.params.id).populate("book");
   if (!issue) return res.status(404).json({ message: "Issue request not found" });
   if (issue.status !== "pending") return res.status(400).json({ message: "Only pending requests can be approved" });
-  if (issue.book.availableCopies < 1) return res.status(400).json({ message: "No copies available" });
+
+  // Atomic conditional decrement prevents race conditions on the last available copy
+  const updatedBook = await Book.findOneAndUpdate(
+    { _id: issue.book._id, availableCopies: { $gt: 0 } },
+    { $inc: { availableCopies: -1, issueCount: 1 } },
+    { new: true }
+  );
+  if (!updatedBook) return res.status(400).json({ message: "No copies available" });
 
   issue.status = "approved";
   issue.approvedAt = new Date();
@@ -114,9 +141,15 @@ export const approveIssue = asyncHandler(async (req, res) => {
   issue.notes = req.body.notes || issue.notes;
   await issue.save();
 
-  await Book.findByIdAndUpdate(issue.book._id, { $inc: { availableCopies: -1, issueCount: 1 } });
   const issuedBook = await IssuedBook.create({ issueRequest: issue._id, student: issue.student, book: issue.book._id, dueDate: issue.dueDate });
   await Notification.create({ user: issue.student, title: "Book issued", message: `${issue.book.title} is approved until ${issue.dueDate.toDateString()}.`, type: "success" });
+  await logAudit({
+    req,
+    action: "issue_approved",
+    targetType: "issue",
+    targetLabel: issue.book.title,
+    details: `Due ${issue.dueDate.toDateString()} (${updatedBook.availableCopies}/${updatedBook.totalCopies} left)`
+  });
 
   res.json({ issue, issuedBook });
 });
@@ -129,6 +162,13 @@ export const rejectIssue = asyncHandler(async (req, res) => {
   issue.notes = req.body.notes || "Rejected by library admin";
   await issue.save();
   await Notification.create({ user: issue.student, title: "Issue request rejected", message: req.body.notes || "Your book request was rejected.", type: "warning" });
+  await logAudit({
+    req,
+    action: "issue_rejected",
+    targetType: "issue",
+    targetLabel: issue._id.toString().slice(-6),
+    details: issue.notes || "Rejected by library admin"
+  });
   res.json(issue);
 });
 
@@ -156,10 +196,24 @@ export const returnIssue = asyncHandler(async (req, res) => {
   issue.returnedAt = new Date();
   issue.notes = req.body.notes || issue.notes;
   const fine = fineFor(issue.dueDate);
+  issue.fineAmount = fine;
+  if (!["paid", "waived"].includes(issue.fineStatus)) {
+    issue.fineStatus = fine > 0 ? "pending" : "none";
+  }
   await issue.save();
   await IssuedBook.findOneAndUpdate({ issueRequest: issue._id }, { status: "returned", returnDate: new Date(), fine });
-  await Book.findByIdAndUpdate(issue.book._id, { $inc: { availableCopies: 1 } });
+  await Book.findOneAndUpdate(
+    { _id: issue.book._id, $expr: { $lt: ["$availableCopies", "$totalCopies"] } },
+    { $inc: { availableCopies: 1 } }
+  );
   await Notification.create({ user: issue.student, title: "Book returned", message: `${issue.book.title} return has been recorded.${fine ? ` Fine due: Rs. ${fine}.` : ""}`, type: fine ? "warning" : "info" });
+  await logAudit({
+    req,
+    action: "issue_returned",
+    targetType: "issue",
+    targetLabel: issue.book.title,
+    details: fine ? `Returned with pending fine Rs. ${fine}` : "Returned on time"
+  });
   res.json({ ...issueMeta(issue), fine });
 });
 
@@ -187,6 +241,13 @@ export const extendIssue = asyncHandler(async (req, res) => {
   await issue.save();
   await IssuedBook.findOneAndUpdate({ issueRequest: issue._id }, { dueDate: issue.dueDate });
   await Notification.create({ user: issue.student, title: "Due date extended", message: `${issue.book.title} is now due on ${issue.dueDate.toDateString()}.`, type: "success" });
+  await logAudit({
+    req,
+    action: "issue_extended",
+    targetType: "issue",
+    targetLabel: issue.book.title,
+    details: `Extended by ${days} days to ${issue.dueDate.toDateString()}`
+  });
   res.json(issue);
 });
 
@@ -202,5 +263,80 @@ export const cancelIssue = asyncHandler(async (req, res) => {
   issue.notes = req.body.notes || (req.user.role === "admin" ? "Cancelled by admin" : "Cancelled by student");
   await issue.save();
   await Notification.create({ user: issue.student, title: "Issue request cancelled", message: issue.notes, type: "info" });
+  if (req.user.role === "admin") {
+    await logAudit({
+      req,
+      action: "issue_cancelled",
+      targetType: "issue",
+      targetLabel: issue._id.toString().slice(-6),
+      details: issue.notes
+    });
+  }
   res.json(issue);
+});
+
+export const sendOverdueReminder = asyncHandler(async (req, res) => {
+  const issue = await IssueRequest.findById(req.params.id).populate("book", "title").populate("student", "name email");
+  if (!issue) return res.status(404).json({ message: "Issue not found" });
+  if (!["approved", "return_requested"].includes(issue.status) || !issue.dueDate || issue.dueDate >= new Date()) {
+    return res.status(400).json({ message: "Reminders can only be sent for active overdue loans" });
+  }
+
+  const days = Math.max(1, daysBetween(new Date(), issue.dueDate));
+  const fine = days * 5;
+  await Notification.create({
+    user: issue.student._id,
+    title: "Overdue reminder from library",
+    message: `Friendly reminder: "${issue.book?.title || "Your borrowed book"}" is ${days} day(s) overdue (est. fine Rs. ${fine}). Please return it soon.`,
+    type: "danger"
+  });
+
+  issue.reminderSentAt = new Date();
+  if (issue.fineStatus === "none") {
+    issue.fineStatus = "pending";
+    issue.fineAmount = fine;
+  }
+  await issue.save();
+
+  await logAudit({
+    req,
+    action: "overdue_reminder_sent",
+    targetType: "reminder",
+    targetLabel: issue.book?.title || "Book",
+    details: `Reminded ${issue.student?.name || "student"} (${days}d overdue, Rs. ${fine})`
+  });
+
+  res.json({ message: `Reminder sent to ${issue.student?.name || "student"}.`, reminderSentAt: issue.reminderSentAt });
+});
+
+export const updateFineStatus = asyncHandler(async (req, res) => {
+  const { fineStatus } = req.body;
+  if (!["pending", "paid", "waived"].includes(fineStatus)) {
+    return res.status(400).json({ message: "Fine status must be pending, paid, or waived" });
+  }
+
+  const issue = await IssueRequest.findById(req.params.id).populate("book", "title").populate("student", "name");
+  if (!issue) return res.status(404).json({ message: "Issue not found" });
+
+  const computed = issue.fineAmount || (issue.dueDate ? fineFor(issue.dueDate, 5, issue.returnedAt ? new Date(issue.returnedAt) : new Date()) : 0);
+  issue.fineAmount = computed;
+  issue.fineStatus = fineStatus;
+  await issue.save();
+
+  await Notification.create({
+    user: issue.student._id,
+    title: `Fine status updated: ${fineStatus}`,
+    message: `Your fine (Rs. ${computed}) for "${issue.book?.title || "book"}" is now marked as ${fineStatus}.`,
+    type: fineStatus === "pending" ? "warning" : "success"
+  });
+
+  await logAudit({
+    req,
+    action: `fine_marked_${fineStatus}`,
+    targetType: "fine",
+    targetLabel: issue.book?.title || "Book",
+    details: `${issue.student?.name || "Student"} — Rs. ${computed} marked ${fineStatus}`
+  });
+
+  res.json(issueMeta(issue));
 });

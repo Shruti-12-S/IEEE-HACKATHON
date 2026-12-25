@@ -1,7 +1,10 @@
 import Book from "../models/Book.js";
+import IssueRequest from "../models/IssueRequest.js";
+import IssuedBook from "../models/IssuedBook.js";
 import Notification from "../models/Notification.js";
 import Reservation from "../models/Reservation.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
+import { logAudit } from "../utils/audit.js";
 
 export const createReservation = asyncHandler(async (req, res) => {
   const book = await Book.findById(req.body.bookId);
@@ -25,18 +28,59 @@ export const fulfillReservation = asyncHandler(async (req, res) => {
   const reservation = await Reservation.findById(req.params.id).populate("book").populate("student", "name email");
   if (!reservation) return res.status(404).json({ message: "Reservation not found" });
   if (reservation.status !== "active") return res.status(400).json({ message: "Only active reservations can be fulfilled" });
-  if (reservation.book.availableCopies < 1) return res.status(400).json({ message: "No copies are available yet" });
+
+  // Prevent duplicate active issue for the same student & book
+  const existingIssue = await IssueRequest.findOne({
+    student: reservation.student._id,
+    book: reservation.book._id,
+    status: { $in: ["pending", "approved", "return_requested"] }
+  });
+  if (existingIssue) {
+    return res.status(409).json({ message: "Student already has an active loan or request for this book." });
+  }
+
+  // Atomically hold/decrement the copy so no other student can claim it
+  const updatedBook = await Book.findOneAndUpdate(
+    { _id: reservation.book._id, availableCopies: { $gt: 0 } },
+    { $inc: { availableCopies: -1, issueCount: 1 } },
+    { new: true }
+  );
+  if (!updatedBook) return res.status(400).json({ message: "No copies are available yet" });
+
+  const dueDate = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000);
+  const issue = await IssueRequest.create({
+    student: reservation.student._id,
+    book: reservation.book._id,
+    status: "approved",
+    approvedAt: new Date(),
+    dueDate,
+    notes: "Issued automatically from reservation queue"
+  });
+  await IssuedBook.create({
+    issueRequest: issue._id,
+    student: reservation.student._id,
+    book: reservation.book._id,
+    dueDate
+  });
 
   reservation.status = "fulfilled";
   await reservation.save();
+
   await Notification.create({
     user: reservation.student._id,
-    title: "Reservation fulfilled",
-    message: `${reservation.book.title} is now available for issue.`,
+    title: "Reservation fulfilled & issued",
+    message: `${reservation.book.title} has been assigned to you from the waitlist until ${dueDate.toDateString()}.`,
     type: "success"
   });
+  await logAudit({
+    req,
+    action: "reservation_fulfilled",
+    targetType: "reservation",
+    targetLabel: reservation.book.title,
+    details: `Held & issued to ${reservation.student.name} until ${dueDate.toDateString()} (${updatedBook.availableCopies}/${updatedBook.totalCopies} left)`
+  });
 
-  res.json(reservation);
+  res.json({ reservation, issue });
 });
 
 export const cancelReservation = asyncHandler(async (req, res) => {
@@ -55,6 +99,15 @@ export const cancelReservation = asyncHandler(async (req, res) => {
     message: req.body.notes || `${reservation.book.title} reservation was cancelled by the library.`,
     type: "warning"
   });
+  if (req.user.role === "admin") {
+    await logAudit({
+      req,
+      action: "reservation_cancelled",
+      targetType: "reservation",
+      targetLabel: reservation.book.title,
+      details: `Cancelled for ${reservation.student.name}`
+    });
+  }
 
   res.json(reservation);
 });
