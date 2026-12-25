@@ -48,19 +48,26 @@ export const deleteP2PBook = asyncHandler(async (req, res) => {
   res.json({ message: "Book and active requests removed successfully" });
 });
 
-// Request to borrow a book
+// Request to borrow a book (atomic lock prevents double-booking race conditions)
 export const requestBorrowP2P = asyncHandler(async (req, res) => {
   const { bookId, message } = req.body;
   if (!bookId) return res.status(400).json({ message: "Book ID is required" });
 
-  const book = await P2PBook.findById(bookId);
-  if (!book) return res.status(404).json({ message: "Book not found" });
-  if (book.status !== "available") return res.status(400).json({ message: "Book is not available for borrowing" });
-  if (book.owner.toString() === req.user._id.toString()) {
+  const existing = await P2PBook.findById(bookId);
+  if (!existing) return res.status(404).json({ message: "Book not found" });
+  if (existing.owner.toString() === req.user._id.toString()) {
     return res.status(400).json({ message: "You cannot borrow your own book" });
   }
 
-  // Create request
+  const book = await P2PBook.findOneAndUpdate(
+    { _id: bookId, status: "available" },
+    { $set: { status: "requested" } },
+    { new: true }
+  );
+  if (!book) {
+    return res.status(409).json({ message: "Book is no longer available for borrowing" });
+  }
+
   const request = await P2PRequest.create({
     book: bookId,
     borrower: req.user._id,
@@ -68,10 +75,6 @@ export const requestBorrowP2P = asyncHandler(async (req, res) => {
     message,
     status: "pending"
   });
-
-  // Update book status
-  book.status = "requested";
-  await book.save();
 
   res.status(201).json(request);
 });

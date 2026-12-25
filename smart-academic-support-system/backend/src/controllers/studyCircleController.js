@@ -56,12 +56,13 @@ export const createCircle = asyncHandler(async (req, res) => {
   res.status(201).json(populated);
 });
 
-// Join Study Circle
+// Join Study Circle (uses string comparison to avoid duplicate ObjectId entries)
 export const joinCircle = asyncHandler(async (req, res) => {
   const circle = await StudyCircle.findById(req.params.id);
   if (!circle) return res.status(404).json({ message: "Study circle not found" });
 
-  if (!circle.members.includes(req.user._id)) {
+  const userId = req.user._id.toString();
+  if (!circle.members.some((id) => id.toString() === userId)) {
     circle.members.push(req.user._id);
     await circle.save();
   }
@@ -79,13 +80,18 @@ export const getMessages = asyncHandler(async (req, res) => {
   res.json(circle.messages);
 });
 
-// Post message to Circle
+// Post message to Circle (requires circle membership)
 export const postMessage = asyncHandler(async (req, res) => {
   const { text } = req.body;
   if (!text) return res.status(400).json({ message: "Message text is required" });
 
   const circle = await StudyCircle.findById(req.params.id);
   if (!circle) return res.status(404).json({ message: "Study circle not found" });
+
+  const userId = req.user._id.toString();
+  if (!circle.members.some((id) => id.toString() === userId)) {
+    return res.status(403).json({ message: "Please join this study circle before posting messages" });
+  }
 
   circle.messages.push({ sender: req.user._id, text });
   await circle.save();
@@ -169,9 +175,10 @@ export const getResources = asyncHandler(async (req, res) => {
   const { skill } = req.params;
   const list = await SharedResource.find({ skill }).populate("submittedBy", "name");
 
+  const userId = req.user._id.toString();
   const mapped = list.map((item) => {
-    const isUp = item.upvotes.includes(req.user._id);
-    const isDown = item.downvotes.includes(req.user._id);
+    const isUp = item.upvotes.some((id) => id.toString() === userId);
+    const isDown = item.downvotes.some((id) => id.toString() === userId);
     return {
       ...item.toObject(),
       score: item.upvotes.length - item.downvotes.length,
@@ -186,6 +193,9 @@ export const getResources = asyncHandler(async (req, res) => {
 // Vote resource link
 export const voteResource = asyncHandler(async (req, res) => {
   const { vote } = req.body; // "up", "down", "clear"
+  if (!["up", "down", "clear"].includes(vote)) {
+    return res.status(400).json({ message: "Vote must be 'up', 'down', or 'clear'" });
+  }
   const resource = await SharedResource.findById(req.params.id);
   if (!resource) return res.status(404).json({ message: "Resource not found" });
 
