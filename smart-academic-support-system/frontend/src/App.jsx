@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { useAuth } from "./context/AuthContext";
+import ErrorBoundary from "./components/ErrorBoundary";
 import DashboardLayout from "./layouts/DashboardLayout";
 import Landing from "./pages/Landing";
 import Login from "./pages/Login";
@@ -51,7 +52,8 @@ const Protected = ({ role, children }) => {
 };
 
 const App = () => (
-  <Suspense fallback={<PageLoader />}>
+  <ErrorBoundary>
+    <Suspense fallback={<PageLoader />}>
     <Routes>
       <Route path="/" element={<Landing />} />
       <Route path="/login" element={<Login />} />
@@ -81,7 +83,8 @@ const App = () => (
       </Route>
       <Route path="*" element={<NotFound />} />
     </Routes>
-  </Suspense>
+    </Suspense>
+  </ErrorBoundary>
 );
 
 export default App;

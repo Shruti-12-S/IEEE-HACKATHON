@@ -4,23 +4,27 @@ import IssuedBook from "../models/IssuedBook.js";
 import Notification from "../models/Notification.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { logAudit } from "../utils/audit.js";
+import { LIBRARY_RULES } from "../config/constants.js";
+
+const { MAX_ACTIVE_BORROWS, DEFAULT_LOAN_DAYS, DEFAULT_EXTEND_DAYS, MAX_RENEWALS, FINE_RATE_PER_DAY } = LIBRARY_RULES;
 
 const addDays = (days) => new Date(Date.now() + days * 24 * 60 * 60 * 1000);
 const daysBetween = (from, to) => Math.ceil((from.getTime() - to.getTime()) / (24 * 60 * 60 * 1000));
-const fineFor = (dueDate, rate = 5, asOf = new Date()) => {
+const fineFor = (dueDate, rate = FINE_RATE_PER_DAY, asOf = new Date()) => {
   if (!dueDate || dueDate >= asOf) return 0;
   return Math.max(1, daysBetween(asOf, dueDate)) * rate;
 };
 const issueMeta = (issue) => {
+  const now = new Date();
   const isActive = ["approved", "return_requested"].includes(issue.status);
   const dueDate = issue.dueDate ? new Date(issue.dueDate) : null;
-  const daysRemaining = isActive && dueDate ? Math.ceil((dueDate.getTime() - Date.now()) / (24 * 60 * 60 * 1000)) : null;
-  const isOverdue = isActive && Boolean(dueDate && dueDate < new Date());
+  const daysRemaining = isActive && dueDate ? Math.ceil((dueDate.getTime() - now.getTime()) / (24 * 60 * 60 * 1000)) : null;
+  const isOverdue = isActive && Boolean(dueDate && dueDate < now);
   let estimatedFine = 0;
   if (isActive) {
-    estimatedFine = fineFor(dueDate);
+    estimatedFine = fineFor(dueDate, FINE_RATE_PER_DAY, now);
   } else if (issue.status === "returned" && dueDate && issue.returnedAt) {
-    estimatedFine = fineFor(dueDate, 5, new Date(issue.returnedAt));
+    estimatedFine = fineFor(dueDate, FINE_RATE_PER_DAY, new Date(issue.returnedAt));
   }
   return {
     ...issue.toObject(),
@@ -29,8 +33,6 @@ const issueMeta = (issue) => {
     estimatedFine
   };
 };
-
-const MAX_ACTIVE_BORROWS = 5;
 
 export const requestIssue = asyncHandler(async (req, res) => {
   const book = await Book.findById(req.body.bookId);
@@ -137,11 +139,26 @@ export const approveIssue = asyncHandler(async (req, res) => {
 
   issue.status = "approved";
   issue.approvedAt = new Date();
-  issue.dueDate = req.body.dueDate ? new Date(req.body.dueDate) : addDays(Number(req.body.loanDays || 14));
+  issue.dueDate = req.body.dueDate ? new Date(req.body.dueDate) : addDays(Number(req.body.loanDays || DEFAULT_LOAN_DAYS));
   issue.notes = req.body.notes || issue.notes;
-  await issue.save();
 
-  const issuedBook = await IssuedBook.create({ issueRequest: issue._id, student: issue.student, book: issue.book._id, dueDate: issue.dueDate });
+  let issuedBook;
+  try {
+    await issue.save();
+    issuedBook = await IssuedBook.create({
+      issueRequest: issue._id,
+      student: issue.student,
+      book: issue.book._id,
+      dueDate: issue.dueDate
+    });
+  } catch (err) {
+    // Compensating rollback so inventory does not leak if a subsequent write fails
+    await Book.findByIdAndUpdate(issue.book._id, {
+      $inc: { availableCopies: 1, issueCount: -1 }
+    }).catch(() => {});
+    throw err;
+  }
+
   await Notification.create({ user: issue.student, title: "Book issued", message: `${issue.book.title} is approved until ${issue.dueDate.toDateString()}.`, type: "success" });
   await logAudit({
     req,
@@ -221,8 +238,8 @@ export const renewIssue = asyncHandler(async (req, res) => {
   const issue = await IssueRequest.findOne({ _id: req.params.id, student: req.user._id });
   if (!issue) return res.status(404).json({ message: "Issue not found" });
   if (issue.status !== "approved") return res.status(400).json({ message: "Only approved issued books can be renewed" });
-  if (issue.renewalCount >= 2) return res.status(400).json({ message: "Renewal limit reached" });
-  issue.dueDate = new Date(Math.max(Date.now(), issue.dueDate?.getTime?.() || Date.now()) + 14 * 24 * 60 * 60 * 1000);
+  if (issue.renewalCount >= MAX_RENEWALS) return res.status(400).json({ message: "Renewal limit reached" });
+  issue.dueDate = new Date(Math.max(Date.now(), issue.dueDate?.getTime?.() || Date.now()) + DEFAULT_LOAN_DAYS * 24 * 60 * 60 * 1000);
   issue.renewalCount += 1;
   await issue.save();
   await IssuedBook.findOneAndUpdate({ issueRequest: issue._id }, { dueDate: issue.dueDate });
@@ -235,7 +252,7 @@ export const extendIssue = asyncHandler(async (req, res) => {
   if (!issue) return res.status(404).json({ message: "Issue not found" });
   if (issue.status !== "approved") return res.status(400).json({ message: "Only approved issued books can be extended" });
 
-  const days = Number(req.body.days || 7);
+  const days = Number(req.body.days || DEFAULT_EXTEND_DAYS);
   issue.dueDate = new Date((issue.dueDate || new Date()).getTime() + days * 24 * 60 * 60 * 1000);
   issue.notes = req.body.notes || issue.notes;
   await issue.save();
@@ -283,7 +300,7 @@ export const sendOverdueReminder = asyncHandler(async (req, res) => {
   }
 
   const days = Math.max(1, daysBetween(new Date(), issue.dueDate));
-  const fine = days * 5;
+  const fine = days * FINE_RATE_PER_DAY;
   await Notification.create({
     user: issue.student._id,
     title: "Overdue reminder from library",

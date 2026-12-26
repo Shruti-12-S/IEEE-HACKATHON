@@ -116,6 +116,35 @@ const ALLOWED_MIME_TYPES = new Set([
 ]);
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 
+const DATA_URL_RE = /^data:([^;,]+);base64,([A-Za-z0-9+/=\s]+)$/;
+
+const sanitizeFileName = (name = "study-notes") =>
+  String(name)
+    .replace(/[\r\n"\\/]/g, "_")
+    .trim()
+    .slice(0, 160) || "study-notes";
+
+const toResourceSummary = (doc, userId) => {
+  const obj = typeof doc.toObject === "function" ? doc.toObject() : doc;
+  const isUp = (obj.upvotes || []).some((id) => id.toString() === userId);
+  const isDown = (obj.downvotes || []).some((id) => id.toString() === userId);
+  const hasAttachment = Boolean(obj.attachment && (obj.attachment.fileName || obj.attachment.size || obj.attachment.data));
+  const attachment = hasAttachment
+    ? {
+        fileName: obj.attachment.fileName,
+        mimeType: obj.attachment.mimeType,
+        size: obj.attachment.size
+      }
+    : undefined;
+  return {
+    ...obj,
+    ...(attachment ? { attachment } : {}),
+    hasAttachment,
+    score: (obj.upvotes || []).length - (obj.downvotes || []).length,
+    userVote: isUp ? "up" : isDown ? "down" : null
+  };
+};
+
 // Submit shared link resource or uploaded study notes
 export const submitResource = asyncHandler(async (req, res) => {
   const { title, url = "", notes = "", attachment = null, type = "article", skill } = req.body;
@@ -129,19 +158,33 @@ export const submitResource = asyncHandler(async (req, res) => {
 
   let validatedAttachment;
   if (attachment && attachment.data) {
-    const fileSize = Number(attachment.size || 0);
-    const mimeType = String(attachment.mimeType || "").trim();
-    const fileName = String(attachment.fileName || "study-notes").trim().slice(0, 160);
-    if (fileSize > MAX_UPLOAD_BYTES) {
+    const rawData = String(attachment.data);
+    const match = rawData.match(DATA_URL_RE);
+    if (!match) {
+      return res.status(400).json({ message: "Invalid uploaded file payload. Expected a base64 data URL." });
+    }
+
+    const headerMime = match[1].trim().toLowerCase();
+    const base64Body = match[2].replace(/\s+/g, "");
+    const decodedSize = Buffer.byteLength(base64Body, "base64");
+    const fileName = sanitizeFileName(attachment.fileName);
+
+    if (decodedSize === 0) {
+      return res.status(400).json({ message: "Uploaded file is empty" });
+    }
+    if (decodedSize > MAX_UPLOAD_BYTES) {
       return res.status(400).json({ message: "File exceeds the 5 MB upload limit" });
     }
-    if (mimeType && !ALLOWED_MIME_TYPES.has(mimeType)) {
+    if (!ALLOWED_MIME_TYPES.has(headerMime)) {
       return res.status(400).json({ message: "Unsupported file type. Upload PDF, DOC/DOCX, PPT/PPTX, TXT, MD, or image." });
     }
-    if (!String(attachment.data).startsWith("data:")) {
-      return res.status(400).json({ message: "Invalid uploaded file payload" });
-    }
-    validatedAttachment = { fileName, mimeType: mimeType || "application/octet-stream", size: fileSize, data: attachment.data };
+
+    validatedAttachment = {
+      fileName,
+      mimeType: headerMime,
+      size: decodedSize,
+      data: `data:${headerMime};base64,${base64Body}`
+    };
   }
 
   if (type === "notes" && !validatedAttachment && !cleanUrl) {
@@ -162,32 +205,49 @@ export const submitResource = asyncHandler(async (req, res) => {
     upvotes: [req.user._id]
   });
 
-  const populated = await SharedResource.findById(resource._id).populate("submittedBy", "name");
-  res.status(201).json({
-    ...populated.toObject(),
-    score: 1,
-    userVote: "up"
-  });
+  const populated = await SharedResource.findById(resource._id)
+    .select("-attachment.data")
+    .populate("submittedBy", "name");
+  res.status(201).json(toResourceSummary(populated, req.user._id.toString()));
 });
 
-// Get Resources list for skill (Reddit-Style)
+// Get Resources list for skill (omits base64 payload to keep list responses fast)
 export const getResources = asyncHandler(async (req, res) => {
   const { skill } = req.params;
-  const list = await SharedResource.find({ skill }).populate("submittedBy", "name");
+  const list = await SharedResource.find({ skill })
+    .select("-attachment.data")
+    .populate("submittedBy", "name");
 
   const userId = req.user._id.toString();
-  const mapped = list.map((item) => {
-    const isUp = item.upvotes.some((id) => id.toString() === userId);
-    const isDown = item.downvotes.some((id) => id.toString() === userId);
-    return {
-      ...item.toObject(),
-      score: item.upvotes.length - item.downvotes.length,
-      userVote: isUp ? "up" : isDown ? "down" : null
-    };
-  });
+  const mapped = list.map((item) => toResourceSummary(item, userId));
 
   mapped.sort((a, b) => b.score - a.score);
   res.json(mapped);
+});
+
+// Stream a stored resource attachment on demand
+export const downloadResource = asyncHandler(async (req, res) => {
+  const resource = await SharedResource.findById(req.params.id).select("attachment");
+  if (!resource || !resource.attachment?.data) {
+    return res.status(404).json({ message: "Attachment not found" });
+  }
+
+  const match = String(resource.attachment.data).match(DATA_URL_RE);
+  if (!match) {
+    return res.status(500).json({ message: "Stored attachment is invalid" });
+  }
+
+  const mimeType = ALLOWED_MIME_TYPES.has(match[1].toLowerCase())
+    ? match[1].toLowerCase()
+    : "application/octet-stream";
+  const buffer = Buffer.from(match[2].replace(/\s+/g, ""), "base64");
+  const fileName = sanitizeFileName(resource.attachment.fileName);
+
+  res.setHeader("Content-Type", mimeType);
+  res.setHeader("Content-Disposition", `attachment; filename="${fileName}"`);
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("Content-Length", String(buffer.length));
+  res.send(buffer);
 });
 
 // Vote resource link

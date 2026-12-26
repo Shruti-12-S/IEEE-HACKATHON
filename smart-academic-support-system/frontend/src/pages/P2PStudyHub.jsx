@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from "react";
 import { Users, Send, Plus, ArrowRight, MessageSquare, ThumbsUp, ThumbsDown, Link2, ExternalLink, RefreshCw, BookOpen, Star, Sparkles, Award, GraduationCap, Flame, ArrowUpRight, Upload, FileText, Download, X } from "lucide-react";
-import { api } from "../api/client";
+import { api, downloadApiFile } from "../api/client";
 import { Empty, ErrorBox, Loading } from "../components/State";
 import { useAuth } from "../context/AuthContext";
 
@@ -203,8 +203,6 @@ const P2PStudyHub = () => {
       setShareUrl("");
       setShareNotes("");
       setShareFile(null);
-      setShareTitle("");
-      setShareUrl("");
     } catch (err) {
       setError(err.message);
     }
@@ -727,18 +725,23 @@ const P2PStudyHub = () => {
                         )}
 
                         <div className="pt-1 flex flex-wrap items-center gap-2">
-                          {res.attachment?.data && (
-                            <a
-                              href={res.attachment.data}
-                              download={res.attachment.fileName || "study-notes"}
+                          {(res.hasAttachment || res.attachment?.fileName) && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                downloadApiFile(
+                                  `/study-circles/resources/${res._id}/download`,
+                                  res.attachment?.fileName || "study-notes"
+                                ).catch((err) => setError(err.message))
+                              }
                               className="inline-flex items-center gap-1.5 rounded-lg border border-[#2A2A28]/15 bg-[#F5E01A]/40 hover:bg-[#F5E01A]/70 text-[#2A2A28] px-3 py-1.5 text-xs font-bold transition duration-200"
                             >
                               <Download className="h-3.5 w-3.5" />
-                              <span className="max-w-[180px] truncate">{res.attachment.fileName || "Download Notes"}</span>
-                              {res.attachment.size ? (
+                              <span className="max-w-[180px] truncate">{res.attachment?.fileName || "Download Notes"}</span>
+                              {res.attachment?.size ? (
                                 <span className="text-[10px] opacity-70">({Math.max(1, Math.round(res.attachment.size / 1024))} KB)</span>
                               ) : null}
-                            </a>
+                            </button>
                           )}
                           {res.url && (
                             <a

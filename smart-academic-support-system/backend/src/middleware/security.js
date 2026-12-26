@@ -6,6 +6,7 @@ export const securityHeaders = (req, res, next) => {
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
   res.setHeader("X-XSS-Protection", "0");
   res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  res.setHeader("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'");
   next();
 };
 
@@ -22,7 +23,7 @@ export const createRateLimiter = ({ windowMs = 60_000, max = 60, message = "Too 
   if (timer.unref) timer.unref();
 
   return (req, res, next) => {
-    const key = req.ip || req.headers["x-forwarded-for"] || "unknown";
+    const key = req.ip || req.socket?.remoteAddress || "unknown";
     const now = Date.now();
     const existing = hits.get(key);
 

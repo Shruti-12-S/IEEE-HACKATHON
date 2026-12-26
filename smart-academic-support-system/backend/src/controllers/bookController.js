@@ -71,11 +71,34 @@ export const getAvailability = asyncHandler(async (req, res) => {
   });
 });
 
+const ALLOWED_BOOK_FIELDS = [
+  "title",
+  "author",
+  "isbn",
+  "category",
+  "topic",
+  "description",
+  "coverUrl",
+  "shelfLocation",
+  "tags"
+];
+
+const pickAllowedBookFields = (body = {}) => {
+  const result = {};
+  for (const field of ALLOWED_BOOK_FIELDS) {
+    if (body[field] !== undefined) result[field] = body[field];
+  }
+  return result;
+};
+
 export const createBook = asyncHandler(async (req, res) => {
   const totalCopies = Number(req.body.totalCopies ?? 1);
   const availableCopies = Number(req.body.availableCopies ?? totalCopies);
+  if (!Number.isInteger(totalCopies) || !Number.isInteger(availableCopies) || totalCopies < 0 || availableCopies < 0) {
+    return res.status(400).json({ message: "Inventory counts must be non-negative integers" });
+  }
   if (availableCopies > totalCopies) return res.status(400).json({ message: "Available copies cannot exceed total copies" });
-  const payload = { ...req.body, totalCopies, availableCopies };
+  const payload = { ...pickAllowedBookFields(req.body), totalCopies, availableCopies };
   if (typeof payload.isbn === "string" && !payload.isbn.trim()) delete payload.isbn;
   else if (typeof payload.isbn === "string") payload.isbn = payload.isbn.trim();
   const book = await Book.create(payload);
@@ -100,7 +123,7 @@ export const updateBook = asyncHandler(async (req, res) => {
   if (nextAvailable > nextTotal) {
     return res.status(400).json({ message: "Available copies cannot exceed total copies" });
   }
-  const updates = { ...req.body, totalCopies: nextTotal, availableCopies: nextAvailable };
+  const updates = { ...pickAllowedBookFields(req.body), totalCopies: nextTotal, availableCopies: nextAvailable };
   if (typeof updates.isbn === "string" && !updates.isbn.trim()) {
     updates.$unset = { ...(updates.$unset || {}), isbn: 1 };
     delete updates.isbn;
@@ -233,10 +256,14 @@ export const bulkImportBooks = asyncHandler(async (req, res) => {
 });
 
 export const rateBook = asyncHandler(async (req, res) => {
-  const { rating, comment } = req.body;
+  const rating = Number(req.body.rating);
+  const comment = typeof req.body.comment === "string" ? req.body.comment.trim() : undefined;
+  if (!Number.isFinite(rating) || rating < 1 || rating > 5) {
+    return res.status(400).json({ message: "Rating must be a number between 1 and 5" });
+  }
   const review = await Review.findOneAndUpdate(
     { student: req.user._id, book: req.params.id },
-    { rating, comment },
+    { rating, ...(comment !== undefined ? { comment } : {}) },
     { upsert: true, new: true, runValidators: true }
   );
   const stats = await Review.aggregate([

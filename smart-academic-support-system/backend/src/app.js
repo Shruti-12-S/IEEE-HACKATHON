@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
+import mongoose from "mongoose";
 import { getAllowedOrigins, validateEnv } from "./config/env.js";
 import { errorHandler, notFound } from "./middleware/errorHandler.js";
 import { createRateLimiter, securityHeaders } from "./middleware/security.js";
@@ -57,7 +58,11 @@ app.get("/", (req, res) => {
 });
 
 app.get("/health", (req, res) => {
-  res.json({ status: "healthy" });
+  const dbReady = mongoose.connection.readyState === 1;
+  res.status(dbReady ? 200 : 503).json({
+    status: dbReady ? "healthy" : "degraded",
+    db: dbReady ? "connected" : "disconnected"
+  });
 });
 
 app.get("/api", (req, res) => {

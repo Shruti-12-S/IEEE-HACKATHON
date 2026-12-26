@@ -20,8 +20,14 @@ export const errorHandler = (err, req, res, next) => {
     message = `Duplicate ${field}: record already exists`;
   }
 
+  const isProd = process.env.NODE_ENV === "production";
+  if (statusCode >= 500 && isProd) {
+    console.error("[errorHandler]", err);
+    message = "Internal server error";
+  }
+
   res.status(statusCode).json({
     message,
-    stack: process.env.NODE_ENV === "production" ? undefined : err.stack
+    stack: isProd ? undefined : err.stack
   });
 };

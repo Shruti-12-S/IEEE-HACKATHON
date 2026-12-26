@@ -18,4 +18,9 @@ const issueRequestSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+issueRequestSchema.index({ student: 1, status: 1 });
+issueRequestSchema.index({ book: 1, status: 1 });
+issueRequestSchema.index({ status: 1, dueDate: 1 });
+issueRequestSchema.index({ createdAt: -1 });
+
 export default mongoose.model("IssueRequest", issueRequestSchema);

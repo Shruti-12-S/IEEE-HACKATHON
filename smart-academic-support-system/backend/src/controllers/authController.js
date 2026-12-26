@@ -1,7 +1,11 @@
+import crypto from "crypto";
 import User from "../models/User.js";
 import { isProductionRuntime } from "../config/env.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { signToken } from "../utils/token.js";
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const generateStudentId = () => `STU${crypto.randomBytes(4).toString("hex").toUpperCase()}`;
 
 // Strip sensitive fields (like password hash) before sending user data to the client.
 const userPayload = (user) => ({
@@ -19,7 +23,14 @@ const userPayload = (user) => ({
 
 // Public registration: creates a student account with a generated campus ID.
 export const register = asyncHandler(async (req, res) => {
-  const { name, email, password } = req.body;
+  const name = String(req.body.name || "").trim();
+  const email = String(req.body.email || "").trim().toLowerCase();
+  const password = String(req.body.password || "");
+
+  if (!name) return res.status(400).json({ message: "Name is required" });
+  if (!EMAIL_RE.test(email)) return res.status(400).json({ message: "A valid email address is required" });
+  if (password.length < 6) return res.status(400).json({ message: "Password must be at least 6 characters long" });
+
   const exists = await User.findOne({ email });
   if (exists) return res.status(409).json({ message: "Email already registered" });
 
@@ -27,7 +38,7 @@ export const register = asyncHandler(async (req, res) => {
     name,
     email,
     password,
-    studentId: `STU${Date.now().toString().slice(-6)}`
+    studentId: generateStudentId()
   });
 
   res.status(201).json({ user: userPayload(user), token: signToken(user) });
@@ -35,7 +46,11 @@ export const register = asyncHandler(async (req, res) => {
 
 // Authenticates user credentials, blocks deactivated accounts, and issues a signed JWT.
 export const login = asyncHandler(async (req, res) => {
-  const { email, password } = req.body;
+  const email = String(req.body.email || "").trim().toLowerCase();
+  const password = String(req.body.password || "");
+  if (!email || !password) {
+    return res.status(400).json({ message: "Email and password are required" });
+  }
   const user = await User.findOne({ email });
   if (!user || !(await user.matchPassword(password))) {
     return res.status(401).json({ message: "Invalid email or password" });
